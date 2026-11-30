@@ -19,7 +19,7 @@ body {
   background-size: 24px 24px;
 }
 
-/* Custom Range Slider biar tidak kaku seperti bawaan browser */
+/* Custom Range Slider */
 input[type="range"].custom-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -47,4 +47,48 @@ input[type="range"].custom-slider::-webkit-slider-thumb {
 input[type="range"].custom-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
   box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+}
+
+/* Animasi transisi tab, toast, dan drawer */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideLeft {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s ease-out;
+}
+
+.animate-toast-in {
+  animation: toastIn 0.2s ease-out;
+}
+
+.animate-slide-left {
+  animation: slideLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
