@@ -27,17 +27,17 @@ const DEFAULT_SUBNETS = [
 const BASE_PRESETS = [16, 20, 22, 23, 24, 25, 26];
 
 const SEGMENT_COLORS = [
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-violet-500",
-  "bg-amber-400",
-  "bg-pink-500",
-  "bg-teal-400",
-  "bg-orange-400",
-  "bg-indigo-400",
+  "bg-[#F95700]",
+  "bg-[#ECE8E1]",
+  "bg-[#3B82F6]",
+  "bg-[#EAB308]",
+  "bg-[#A855F7]",
+  "bg-[#06B6D4]",
+  "bg-[#F43F5E]",
+  "bg-[#71717A]",
 ];
 
-export default function VlsmPlanner() {
+export default function VlsmPlanner({ onNotify }) {
   const [baseIp, setBaseIp] = useState("192.168.0.0");
   const [baseCidr, setBaseCidr] = useState(23);
   const [subnets, setSubnets] = useState(DEFAULT_SUBNETS);
@@ -78,11 +78,13 @@ export default function VlsmPlanner() {
     setBaseCidr(23);
     setSubnets(DEFAULT_SUBNETS);
     setAllowP2P31(false);
+    onNotify?.("CONTOH VLSM DI-RESET");
   };
 
-  const handleCopy = (key, text) => {
+  const handleCopy = (key, text, label = "DATA") => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
+    onNotify?.(`COPIED ${label}`);
     setTimeout(() => setCopiedKey(null), 1500);
   };
 
@@ -96,6 +98,7 @@ export default function VlsmPlanner() {
     link.download = `vlsm-${result.baseNetwork}-slash${result.baseCidr}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+    onNotify?.("CSV VLSM BERHASIL DIUNDUH");
   };
 
   const cliConfig = result.valid
@@ -103,174 +106,182 @@ export default function VlsmPlanner() {
     : "";
 
   return (
-    <div className="space-y-6">
-      {/* 1. Base Network & Daftar Kebutuhan Subnet */}
-      <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              VLSM Base Network & Kebutuhan Host
+    <div className="space-y-5">
+      {/* SECTION 01: BASE NETWORK & SUBNET REQUIREMENTS */}
+      <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#F95700] text-[#111113]">
+              01
+            </span>
+            <Layers className="w-3.5 h-3.5 text-[#8E8E96]" />
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+              VLSM BASE NETWORK & HOST REQUIREMENTS
             </h2>
           </div>
 
           <button
             onClick={resetExample}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 bg-zinc-950 border border-white/[0.08] px-3 py-1.5 rounded-lg transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8E8E96] hover:text-[#ECE8E1] bg-[#111113] border border-[#2B2B31] hover:border-[#F95700] px-3 py-1 rounded-sm transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Contoh</span>
+            <span>RESET</span>
           </button>
         </div>
 
-        {/* Input Base Network */}
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
-            <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1.5">
-                Base Network IPv4
-              </label>
-              <input
-                type="text"
-                value={baseIp}
-                onChange={(e) => setBaseIp(e.target.value)}
-                placeholder="192.168.0.0"
-                className="w-full bg-[#09090c] border border-white/[0.09] rounded-xl px-4 py-3 font-mono text-base text-zinc-100 focus:outline-none focus:border-emerald-500/60"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-mono text-zinc-500 mb-1.5">
-                Prefix (/0 – /30)
-              </label>
-              <div className="flex items-center bg-[#09090c] border border-white/[0.09] rounded-xl px-3.5 focus-within:border-emerald-500/60">
-                <span className="font-mono text-zinc-500 text-lg">/</span>
+        <div className="p-4 sm:p-5 space-y-5">
+          {/* Base Network Input */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#6C6C73] mb-1.5">
+                  BASE NETWORK IPv4
+                </label>
                 <input
-                  type="number"
-                  min="0"
-                  max="30"
-                  value={baseCidr}
-                  onChange={(e) =>
-                    setBaseCidr(
-                      Math.min(30, Math.max(0, Number(e.target.value))),
-                    )
-                  }
-                  className="w-full bg-transparent py-3 pl-2 font-mono text-base text-zinc-100 focus:outline-none"
+                  type="text"
+                  value={baseIp}
+                  onChange={(e) => setBaseIp(e.target.value)}
+                  placeholder="192.168.0.0"
+                  className="w-full bg-[#0B0B0D] border border-[#2B2B31] focus:border-[#F95700] rounded-sm px-4 py-2.5 font-mono text-base font-semibold text-[#ECE8E1] focus:outline-none transition"
                 />
               </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#6C6C73] mb-1.5">
+                  PREFIX (/0 – /30)
+                </label>
+                <div className="flex items-center bg-[#0B0B0D] border border-[#2B2B31] focus-within:border-[#F95700] rounded-sm px-3.5 transition">
+                  <span className="font-mono text-[#F95700] font-bold text-lg">
+                    /
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="30"
+                    value={baseCidr}
+                    onChange={(e) =>
+                      setBaseCidr(
+                        Math.min(30, Math.max(0, Number(e.target.value))),
+                      )
+                    }
+                    className="w-full bg-transparent py-2.5 pl-2 font-mono text-base font-bold text-[#ECE8E1] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#6C6C73] mr-1">
+                  PRESETS
+                </span>
+                {BASE_PRESETS.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setBaseCidr(p)}
+                    className={`px-2.5 py-1 rounded-sm font-mono text-xs border transition cursor-pointer ${
+                      baseCidr === p
+                        ? "bg-[#F95700] text-[#111113] border-[#F95700] font-bold"
+                        : "bg-[#111113] text-[#9B9BA3] border-[#2B2B31] hover:border-[#52525B] hover:text-[#ECE8E1]"
+                    }`}
+                  >
+                    /{p}
+                  </button>
+                ))}
+              </div>
+
+              <label className="inline-flex items-center gap-2 font-mono text-[11px] text-[#8E8E96] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={allowP2P31}
+                  onChange={(e) => setAllowP2P31(e.target.checked)}
+                  className="accent-[#F95700] cursor-pointer"
+                />
+                <span>Gunakan /31 untuk 2 host (RFC 3021)</span>
+              </label>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-zinc-500 mr-1">
-                Base Preset:
+          {/* Daftar Departemen / VLAN */}
+          <div className="space-y-3 pt-4 border-t border-[#242429]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[#D4D0C8]">
+                DAFTAR SUBNET / VLAN ({subnets.length})
               </span>
-              {BASE_PRESETS.map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setBaseCidr(p)}
-                  className={`px-2.5 py-1 rounded-md font-mono text-xs border transition cursor-pointer ${
-                    baseCidr === p
-                      ? "bg-zinc-100 text-zinc-950 border-zinc-100 font-semibold"
-                      : "bg-zinc-950 text-zinc-400 border-white/[0.07] hover:border-zinc-500 hover:text-zinc-200"
-                  }`}
+              <span className="font-mono text-[10px] text-[#6C6C73]">
+                AUTO-SORT: HOST TERBESAR → TERKECIL
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {subnets.map((sub, idx) => (
+                <div
+                  key={sub.id}
+                  className="grid grid-cols-[1fr_115px_auto] sm:grid-cols-[1fr_165px_auto] gap-2 items-center"
                 >
-                  /{p}
-                </button>
+                  <input
+                    type="text"
+                    value={sub.name}
+                    onChange={(e) =>
+                      updateSubnet(sub.id, "name", e.target.value)
+                    }
+                    placeholder={`Nama Subnet ${idx + 1}`}
+                    className="bg-[#0B0B0D] border border-[#2B2B31] focus:border-[#F95700] rounded-sm px-3.5 py-2 text-sm text-[#ECE8E1] placeholder:text-[#45454C] focus:outline-none transition"
+                  />
+                  <div className="flex items-center bg-[#0B0B0D] border border-[#2B2B31] focus-within:border-[#F95700] rounded-sm px-3 transition">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={sub.hosts}
+                      onChange={(e) =>
+                        updateSubnet(sub.id, "hosts", e.target.value)
+                      }
+                      placeholder="Host"
+                      className="w-full bg-transparent py-2 font-mono text-sm font-semibold text-[#ECE8E1] focus:outline-none"
+                    />
+                    <span className="text-[10px] text-[#6C6C73] font-mono uppercase pl-1">
+                      host
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => removeSubnet(sub.id)}
+                    disabled={subnets.length <= 1}
+                    className="p-2 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#6C6C73] hover:text-[#FCA5A5] hover:border-[#DC2626] disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+                    title="Hapus subnet"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={allowP2P31}
-                onChange={(e) => setAllowP2P31(e.target.checked)}
-                className="rounded accent-emerald-500 cursor-pointer"
-              />
-              <span>Pakai /31 untuk 2 host (RFC 3021 P2P)</span>
-            </label>
+            <button
+              onClick={addSubnet}
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-sm bg-[#F95700]/15 text-[#F95700] border border-[#F95700]/40 hover:bg-[#F95700] hover:text-[#111113] transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Subnet</span>
+            </button>
           </div>
-        </div>
-
-        {/* Daftar Kebutuhan Subnet */}
-        <div className="space-y-3 pt-4 border-t border-white/[0.06]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-300">
-              Daftar Departemen / VLAN ({subnets.length})
-            </span>
-            <span className="text-[11px] text-zinc-500">
-              Otomatis diurutkan dari host terbesar → terkecil
-            </span>
-          </div>
-
-          <div className="space-y-2.5">
-            {subnets.map((sub, idx) => (
-              <div
-                key={sub.id}
-                className="grid grid-cols-[1fr_110px_auto] sm:grid-cols-[1fr_160px_auto] gap-2.5 items-center"
-              >
-                <input
-                  type="text"
-                  value={sub.name}
-                  onChange={(e) => updateSubnet(sub.id, "name", e.target.value)}
-                  placeholder={`Nama Subnet ${idx + 1}`}
-                  className="bg-[#09090c] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/60"
-                />
-                <div className="flex items-center bg-[#09090c] border border-white/[0.08] rounded-xl px-3 focus-within:border-emerald-500/60">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={sub.hosts}
-                    onChange={(e) =>
-                      updateSubnet(sub.id, "hosts", e.target.value)
-                    }
-                    placeholder="Host"
-                    className="w-full bg-transparent py-2.5 font-mono text-sm text-zinc-100 focus:outline-none"
-                  />
-                  <span className="text-[11px] text-zinc-500 font-mono pl-1">
-                    host
-                  </span>
-                </div>
-                <button
-                  onClick={() => removeSubnet(sub.id)}
-                  disabled={subnets.length <= 1}
-                  className="p-2.5 rounded-xl bg-zinc-950 border border-white/[0.08] text-zinc-500 hover:text-rose-400 hover:border-rose-500/30 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
-                  title="Hapus subnet"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <button
-            onClick={addSubnet}
-            className="inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Subnet</span>
-          </button>
         </div>
       </section>
 
-      {/* Validasi Error Base Network */}
       {!result.valid ? (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 text-rose-300 p-4 text-sm font-mono">
-          {result.error}
+        <div className="rounded-sm border border-[#DC2626] bg-[#291314] text-[#FCA5A5] p-4 text-xs sm:text-sm font-mono">
+          ERR // {result.error}
         </div>
       ) : (
         <>
-          {/* Alert Overflow jika kapasitas tidak cukup */}
+          {/* Alert Overflow */}
           {result.hasOverflow && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 text-rose-200 p-4 flex items-start gap-3 text-xs sm:text-sm">
-              <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <div className="rounded-sm border border-[#DC2626] bg-[#291314] text-[#FECACA] p-4 flex items-start gap-3 text-xs sm:text-sm">
+              <AlertTriangle className="w-5 h-5 text-[#EF4444] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="font-semibold text-rose-300">
-                  Kapasitas Base Network Tidak Mencukupi!
+                <p className="font-mono font-bold uppercase text-[#FCA5A5]">
+                  OVERFLOW // KAPASITAS BASE NETWORK TIDAK MENCUKUPI
                 </p>
-                <p className="text-rose-200/80 font-mono text-xs">
-                  Total blok dibutuhkan:{" "}
+                <p className="text-[#FECACA]/85 font-mono text-xs">
+                  Total dibutuhkan:{" "}
                   <strong>
                     {result.totalRequiredBlockSpace.toLocaleString()} IP
                   </strong>
@@ -280,58 +291,57 @@ export default function VlsmPlanner() {
                   </strong>{" "}
                   hanya menyediakan{" "}
                   <strong>{result.baseTotalIps.toLocaleString()} IP</strong>.
-                  Perkecil angka prefix base (misal ke /
-                  {Math.max(0, result.baseCidr - 1)}).
+                  Perkecil angka prefix base ke /
+                  {Math.max(0, result.baseCidr - 1)}.
                 </p>
               </div>
             </div>
           )}
 
-          {/* 2. Ringkasan & Visual Bar Alokasi */}
-          <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-5 sm:p-6 space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl bg-[#09090c] border border-white/[0.07] p-4">
-                <p className="text-[11px] font-mono uppercase text-zinc-500">
-                  Base Network
+          {/* SECTION 02: 1PX HAIRLINE METRICS & SPACE BAR */}
+          <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#2B2B31] border-b border-[#2B2B31]">
+              <div className="bg-[#18181B] p-4 sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
+                  BASE NETWORK
                 </p>
-                <p className="font-mono text-lg font-bold text-zinc-100 mt-1">
+                <p className="font-mono text-xl font-bold text-[#ECE8E1] mt-1">
                   {result.baseNetwork}/{result.baseCidr}
                 </p>
-                <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                <p className="text-xs font-mono text-[#8E8E96] mt-0.5">
                   {result.baseTotalIps.toLocaleString()} total IP
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#09090c] border border-white/[0.07] p-4">
-                <p className="text-[11px] font-mono uppercase text-zinc-500">
-                  Teralokasi
+              <div className="bg-[#18181B] p-4 sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
+                  TERALOKASI
                 </p>
-                <p className="font-mono text-lg font-bold text-emerald-400 mt-1">
+                <p className="font-mono text-xl font-bold text-[#F95700] mt-1">
                   {result.totalAllocatedIps.toLocaleString()} IP (
                   {result.utilizationPercent}%)
                 </p>
-                <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                <p className="text-xs font-mono text-[#8E8E96] mt-0.5">
                   Efisiensi host: {result.hostEfficiencyPercent}% (
                   {result.totalRequestedHosts.toLocaleString()} req)
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#09090c] border border-white/[0.07] p-4">
-                <p className="text-[11px] font-mono uppercase text-zinc-500">
-                  Sisa Ruang (Free)
+              <div className="bg-[#18181B] p-4 sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
+                  SISA RUANG (FREE)
                 </p>
-                <p className="font-mono text-lg font-bold text-amber-400 mt-1">
+                <p className="font-mono text-xl font-bold text-[#FCD34D] mt-1">
                   {result.remainingIps.toLocaleString()} IP
                 </p>
-                <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                <p className="text-xs font-mono text-[#8E8E96] mt-0.5">
                   {result.remainingBlocks.length} blok CIDR tersisa
                 </p>
               </div>
             </div>
 
-            {/* Visual Stacked Space Bar */}
-            <div className="space-y-2">
-              <div className="h-3 w-full rounded-full overflow-hidden bg-[#09090c] border border-white/[0.07] flex">
+            <div className="p-4 sm:p-5 space-y-2.5 bg-[#141417]">
+              <div className="h-3 w-full rounded-xs overflow-hidden bg-[#0B0B0D] border border-[#2B2B31] flex">
                 {result.allocations
                   .filter((a) => !a.overflow)
                   .map((a, idx) => {
@@ -341,13 +351,13 @@ export default function VlsmPlanner() {
                         key={a.id}
                         style={{ width: `${width}%` }}
                         title={`${a.name}: ${a.network}/${a.prefix} (${a.blockSize} IP)`}
-                        className={`${SEGMENT_COLORS[idx % SEGMENT_COLORS.length]} h-full border-r border-[#09090c] transition-all duration-300`}
+                        className={`${SEGMENT_COLORS[idx % SEGMENT_COLORS.length]} h-full border-r border-[#0B0B0D] transition-all duration-200`}
                       />
                     );
                   })}
               </div>
 
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-mono text-zinc-400">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-mono text-[#9B9BA3]">
                 {result.allocations
                   .filter((a) => !a.overflow)
                   .map((a, idx) => (
@@ -356,7 +366,7 @@ export default function VlsmPlanner() {
                       className="inline-flex items-center gap-1.5"
                     >
                       <span
-                        className={`w-2 h-2 rounded-full ${SEGMENT_COLORS[idx % SEGMENT_COLORS.length]}`}
+                        className={`w-2 h-2 ${SEGMENT_COLORS[idx % SEGMENT_COLORS.length]}`}
                       />
                       <span>
                         {a.name} (/{a.prefix})
@@ -364,41 +374,40 @@ export default function VlsmPlanner() {
                     </span>
                   ))}
                 {result.remainingIps > 0 && !result.hasOverflow && (
-                  <span className="inline-flex items-center gap-1.5 text-zinc-500">
-                    <span className="w-2 h-2 rounded-full bg-zinc-700" />
-                    <span>Unallocated ({result.remainingIps} IP)</span>
+                  <span className="inline-flex items-center gap-1.5 text-[#6C6C73]">
+                    <span className="w-2 h-2 bg-[#2B2B31]" />
+                    <span>UNALLOCATED ({result.remainingIps} IP)</span>
                   </span>
                 )}
               </div>
             </div>
           </section>
 
-          {/* 3. Tabel Hasil Alokasi VLSM */}
-          <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  Tabel Alokasi Subnet (VLSM)
+          {/* SECTION 03: TABEL ALOKASI VLSM */}
+          <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#27272C] text-[#D4D0C8]">
+                  02
+                </span>
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+                  TABEL ALOKASI SUBNET (ZERO OVERLAP)
                 </h3>
-                <p className="text-[11px] text-zinc-500 mt-0.5">
-                  Bebas overlap — dihitung otomatis dari kebutuhan terbesar ke
-                  terkecil
-                </p>
               </div>
 
               <button
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-sm bg-[#ECE8E1] text-[#111113] hover:bg-white transition cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
+                <span>EXPORT CSV</span>
               </button>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[780px]">
                 <thead>
-                  <tr className="border-b border-white/[0.07] bg-[#09090c] text-[11px] font-mono uppercase text-zinc-500">
+                  <tr className="border-b border-[#2B2B31] bg-[#0B0B0D] text-[10px] font-mono uppercase tracking-wider text-[#7A7A82]">
                     <th className="py-3 px-4">Subnet</th>
                     <th className="py-3 px-4">Req / Usable</th>
                     <th className="py-3 px-4">Network ID</th>
@@ -408,73 +417,74 @@ export default function VlsmPlanner() {
                     <th className="py-3 px-4 text-right">Copy</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] font-mono text-xs sm:text-[13px]">
+                <tbody className="divide-y divide-[#232328] font-mono text-xs sm:text-[13px]">
                   {result.allocations.map((a, idx) => (
                     <tr
                       key={a.id}
                       className={
                         a.overflow
-                          ? "bg-rose-950/20 text-rose-300"
-                          : "hover:bg-white/[0.02] transition"
+                          ? "bg-[#291314]/60 text-[#FCA5A5]"
+                          : "hover:bg-[#1E1E22] transition"
                       }
                     >
-                      <td className="py-3.5 px-4 font-sans">
+                      <td className="py-3 px-4 font-sans">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${
+                            className={`w-2 h-2 shrink-0 ${
                               a.overflow
-                                ? "bg-rose-500"
+                                ? "bg-[#EF4444]"
                                 : SEGMENT_COLORS[idx % SEGMENT_COLORS.length]
                             }`}
                           />
-                          <span className="font-semibold text-zinc-100">
+                          <span className="font-semibold text-[#ECE8E1]">
                             {a.name}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-zinc-300">
+                      <td className="py-3 px-4 text-[#D4D0C8]">
                         {a.hosts} /{" "}
-                        <span className="text-emerald-400">
+                        <span className="text-[#F95700] font-semibold">
                           {a.usableHosts}
                         </span>
-                        <span className="text-[10px] text-zinc-500 ml-1.5">
+                        <span className="text-[10px] text-[#6C6C73] ml-1.5">
                           ({a.efficiency}%)
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-zinc-100">
+                      <td className="py-3 px-4 font-bold text-[#ECE8E1]">
                         {a.overflow ? (
-                          <span className="text-rose-400">
+                          <span className="text-[#EF4444]">
                             OVERFLOW (/{a.prefix})
                           </span>
                         ) : (
                           `${a.network}/${a.prefix}`
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-zinc-300">
+                      <td className="py-3 px-4 text-[#D4D0C8]">
                         {a.overflow
                           ? "—"
                           : `${a.firstUsable} – ${a.lastUsable}`}
                       </td>
-                      <td className="py-3.5 px-4 text-zinc-400">
+                      <td className="py-3 px-4 text-[#8E8E96]">
                         {a.broadcast}
                       </td>
-                      <td className="py-3.5 px-4 text-zinc-400">
+                      <td className="py-3 px-4 text-[#8E8E96]">
                         {a.subnetMask}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3 px-4 text-right">
                         {!a.overflow && (
                           <button
                             onClick={() =>
                               handleCopy(
                                 `row-${a.id}`,
                                 `${a.network}/${a.prefix}`,
+                                `${a.network}/${a.prefix}`,
                               )
                             }
-                            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 transition cursor-pointer"
+                            className="p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] hover:border-[#F95700] transition cursor-pointer"
                             title="Copy Network/CIDR"
                           >
                             {copiedKey === `row-${a.id}` ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <Check className="w-3.5 h-3.5 text-[#F95700]" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -488,25 +498,25 @@ export default function VlsmPlanner() {
             </div>
           </section>
 
-          {/* 4. Sisa Blok IP (Unallocated Space) */}
+          {/* SECTION 04: SISA BLOK IP */}
           {!result.hasOverflow && result.remainingBlocks.length > 0 && (
-            <section className="rounded-2xl bg-zinc-900/50 border border-white/[0.08] p-5 space-y-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  Sisa Blok Tersedia (Unallocated Space)
+            <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+              <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex items-center gap-2.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FCD34D]" />
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+                  UNALLOCATED SPACE // SISA BLOK TERSEDIA
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="p-4 flex flex-wrap gap-2">
                 {result.remainingBlocks.map((b) => (
                   <div
                     key={`${b.network}/${b.cidr}`}
-                    className="rounded-xl bg-[#09090c] border border-white/[0.08] px-3.5 py-2 font-mono text-xs flex items-center gap-2.5"
+                    className="rounded-sm bg-[#0B0B0D] border border-[#2B2B31] px-3 py-2 font-mono text-xs flex items-center gap-2.5"
                   >
-                    <span className="text-amber-300 font-semibold">
+                    <span className="text-[#FCD34D] font-bold">
                       {b.network}/{b.cidr}
                     </span>
-                    <span className="text-zinc-500">
+                    <span className="text-[#6C6C73]">
                       ({b.totalIps} IP · {b.usableHosts} usable)
                     </span>
                   </div>
@@ -515,18 +525,21 @@ export default function VlsmPlanner() {
             </section>
           )}
 
-          {/* 5. Auto CLI Config Generator (MikroTik & Cisco IOS) */}
-          <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  Auto CLI Config Generator
+          {/* SECTION 05: AUTO CLI CONFIG GENERATOR */}
+          <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#27272C] text-[#D4D0C8]">
+                  03
+                </span>
+                <Terminal className="w-3.5 h-3.5 text-[#F95700]" />
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+                  AUTO CLI CONFIG GENERATOR
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="inline-flex p-0.5 rounded-lg bg-[#09090c] border border-white/[0.08]">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex p-0.5 rounded-sm bg-[#0B0B0D] border border-[#2B2B31]">
                   {[
                     { id: "mikrotik", label: "MikroTik ROS" },
                     { id: "cisco", label: "Cisco IOS" },
@@ -534,10 +547,10 @@ export default function VlsmPlanner() {
                     <button
                       key={v.id}
                       onClick={() => setCliVendor(v.id)}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                      className={`px-3 py-1 rounded-xs font-mono text-[11px] font-semibold transition cursor-pointer ${
                         cliVendor === v.id
-                          ? "bg-zinc-100 text-zinc-950"
-                          : "text-zinc-400 hover:text-zinc-200"
+                          ? "bg-[#F95700] text-[#111113]"
+                          : "text-[#8E8E96] hover:text-[#ECE8E1]"
                       }`}
                     >
                       {v.label}
@@ -546,25 +559,31 @@ export default function VlsmPlanner() {
                 </div>
 
                 <button
-                  onClick={() => handleCopy("cli", cliConfig)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer"
+                  onClick={() =>
+                    handleCopy(
+                      "cli",
+                      cliConfig,
+                      `CLI ${cliVendor.toUpperCase()}`,
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-sm bg-[#ECE8E1] text-[#111113] hover:bg-white transition cursor-pointer"
                 >
                   {copiedKey === "cli" ? (
                     <>
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Copied</span>
+                      <Check className="w-3.5 h-3.5 text-[#F95700]" />
+                      <span>COPIED</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Config</span>
+                      <span>COPY CLI</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            <pre className="p-5 bg-[#09090c] font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed">
+            <pre className="p-4 sm:p-5 bg-[#0B0B0D] font-mono text-xs text-[#D4D0C8] overflow-x-auto leading-relaxed">
               <code>{cliConfig}</code>
             </pre>
           </section>

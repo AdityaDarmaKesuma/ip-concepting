@@ -70,58 +70,56 @@ export default function CheatSheetDrawer({ open, onClose, onNotify }) {
   const handleCopy = (value, label) => {
     navigator.clipboard.writeText(value);
     setCopiedMask(value);
-    onNotify?.(`Copied ${label}: ${value}`);
+    onNotify?.(`COPIED ${label}: ${value}`);
     setTimeout(() => setCopiedMask(null), 1400);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/75 transition-opacity"
       />
 
-      {/* Drawer Panel */}
-      <aside className="relative z-10 w-full max-w-xl bg-[#0a0a0d] border-l border-white/[0.09] h-full flex flex-col shadow-2xl animate-slide-left">
+      <aside className="relative z-10 w-full max-w-xl bg-[#141417] border-l border-[#2B2B31] h-full flex flex-col shadow-2xl animate-slide-left">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-              <BookOpen className="w-4 h-4" />
+        <div className="px-5 py-4 border-b border-[#27272C] bg-[#18181B] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-sm bg-[#F95700] text-[#111113] flex items-center justify-center">
+              <BookOpen className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-100">
-                IPv4 Quick Cheat Sheet
-              </h2>
-              <p className="text-[11px] text-zinc-500">
-                Referensi cepat CIDR, Subnet Mask & RFC Ranges
+              <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#8E8E96]">
+                REF // MANUAL
               </p>
+              <h2 className="text-sm font-semibold text-[#ECE8E1]">
+                IPv4 CIDR Cheat Sheet
+              </h2>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 border border-transparent hover:border-white/[0.08] transition cursor-pointer"
-            title="Tutup"
+            className="p-2 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#9B9BA3] hover:text-[#ECE8E1] hover:border-[#F95700] transition cursor-pointer"
+            title="Tutup (Esc / C)"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Sub-Tabs */}
-        <div className="px-5 py-3 border-b border-white/[0.07] flex gap-2 bg-[#070709]">
+        <div className="px-5 py-3 border-b border-[#27272C] flex gap-2 bg-[#111113]">
           {[
-            { id: "cidr", label: "Tabel CIDR (/8 – /32)" },
-            { id: "ranges", label: "Special IP Ranges" },
+            { id: "cidr", label: "01 · TABEL CIDR (/8–/32)" },
+            { id: "ranges", label: "02 · SPECIAL RANGES" },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setSection(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-sm font-mono text-[11px] font-semibold uppercase tracking-wider border transition cursor-pointer ${
                 section === tab.id
-                  ? "bg-zinc-100 text-zinc-950 border-zinc-100"
-                  : "bg-zinc-900/70 text-zinc-400 border-white/[0.07] hover:text-zinc-200"
+                  ? "bg-[#ECE8E1] text-[#111113] border-[#ECE8E1]"
+                  : "bg-[#18181B] text-[#8E8E96] border-[#2B2B31] hover:text-[#ECE8E1]"
               }`}
             >
               {tab.label}
@@ -132,39 +130,39 @@ export default function CheatSheetDrawer({ open, onClose, onNotify }) {
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-5">
           {section === "cidr" ? (
-            <div className="rounded-xl border border-white/[0.08] overflow-hidden">
+            <div className="rounded-sm border border-[#2B2B31] overflow-hidden bg-[#18181B]">
               <table className="w-full text-left border-collapse font-mono text-xs">
                 <thead>
-                  <tr className="bg-zinc-900/90 border-b border-white/[0.08] text-[10px] uppercase text-zinc-500">
+                  <tr className="bg-[#0B0B0D] border-b border-[#2B2B31] text-[10px] uppercase tracking-wider text-[#7A7A82]">
                     <th className="py-2.5 px-3">CIDR</th>
                     <th className="py-2.5 px-3">Subnet Mask</th>
                     <th className="py-2.5 px-3">Wildcard</th>
                     <th className="py-2.5 px-3 text-right">Usable</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-[#232328]">
                   {CIDR_REFERENCE.map((row) => (
                     <tr
                       key={row.cidr}
-                      onClick={() => handleCopy(row.mask, `Mask /${row.cidr}`)}
-                      className="hover:bg-emerald-500/[0.06] transition cursor-pointer group"
+                      onClick={() => handleCopy(row.mask, `MASK /${row.cidr}`)}
+                      className="hover:bg-[#F95700]/10 transition cursor-pointer group"
                       title="Klik baris untuk copy Subnet Mask"
                     >
-                      <td className="py-2.5 px-3 font-semibold text-emerald-400">
+                      <td className="py-2.5 px-3 font-bold text-[#F95700]">
                         /{row.cidr}
                       </td>
-                      <td className="py-2.5 px-3 text-zinc-200 flex items-center gap-1.5">
+                      <td className="py-2.5 px-3 text-[#ECE8E1] flex items-center gap-1.5">
                         <span>{row.mask}</span>
                         {copiedMask === row.mask ? (
-                          <Check className="w-3 h-3 text-emerald-400" />
+                          <Check className="w-3 h-3 text-[#F95700]" />
                         ) : (
-                          <Copy className="w-3 h-3 text-zinc-600 opacity-0 group-hover:opacity-100 transition" />
+                          <Copy className="w-3 h-3 text-[#5C5C64] opacity-0 group-hover:opacity-100 transition" />
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-zinc-400">
+                      <td className="py-2.5 px-3 text-[#8E8E96]">
                         {row.wildcard}
                       </td>
-                      <td className="py-2.5 px-3 text-right text-zinc-300">
+                      <td className="py-2.5 px-3 text-right text-[#D4D0C8]">
                         {row.usable.toLocaleString()}
                       </td>
                     </tr>
@@ -178,18 +176,18 @@ export default function CheatSheetDrawer({ open, onClose, onNotify }) {
                 <div
                   key={item.cidr}
                   onClick={() => handleCopy(item.cidr, item.name)}
-                  className="rounded-xl bg-zinc-900/60 hover:bg-zinc-900 border border-white/[0.07] hover:border-emerald-500/30 p-3.5 transition cursor-pointer group"
+                  className="rounded-sm bg-[#18181B] hover:bg-[#1E1E22] border border-[#2B2B31] hover:border-[#F95700] p-3.5 transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-emerald-400">
+                    <span className="font-mono text-sm font-bold text-[#F95700]">
                       {item.cidr}
                     </span>
-                    <span className="text-[11px] font-medium text-zinc-300 flex items-center gap-1.5">
-                      <Shield className="w-3 h-3 text-zinc-500" />
+                    <span className="text-[11px] font-mono text-[#D4D0C8] flex items-center gap-1.5">
+                      <Shield className="w-3 h-3 text-[#7A7A82]" />
                       {item.name}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#8E8E96] mt-1.5 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>

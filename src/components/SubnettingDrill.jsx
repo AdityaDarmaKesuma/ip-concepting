@@ -42,13 +42,13 @@ function loadStats() {
 export default function SubnettingDrill({ onNotify }) {
   const [topic, setTopic] = useState("all");
   const [difficulty, setDifficulty] = useState("medium");
-  const [answerMode, setAnswerMode] = useState("choice"); // 'choice' | 'typing'
+  const [answerMode, setAnswerMode] = useState("choice");
 
   const [question, setQuestion] = useState(() =>
     generateDrillQuestion("all", "medium"),
   );
   const [userInput, setUserInput] = useState("");
-  const [status, setStatus] = useState("idle"); // 'idle' | 'correct' | 'wrong'
+  const [status, setStatus] = useState("idle");
   const [showSteps, setShowSteps] = useState(false);
   const [stats, setStats] = useState(loadStats);
 
@@ -105,7 +105,7 @@ export default function SubnettingDrill({ onNotify }) {
   const handleResetStats = () => {
     const empty = { correct: 0, total: 0, streak: 0, bestStreak: 0 };
     setStats(empty);
-    onNotify?.("Statistik latihan di-reset");
+    onNotify?.("STATISTIK LATIHAN DI-RESET");
   };
 
   const handleFormSubmit = (e) => {
@@ -122,54 +122,54 @@ export default function SubnettingDrill({ onNotify }) {
   const useChoiceUI = answerMode === "choice" || question.forceMultipleChoice;
 
   return (
-    <div className="space-y-6">
-      {/* 1. Scoreboard & Streak Bar */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-4">
-          <p className="text-[11px] font-mono uppercase text-zinc-500">
-            Skor Benar
+    <div className="space-y-5">
+      {/* SECTION 01: 1PX HAIRLINE SCOREBOARD */}
+      <section className="rounded-md border border-[#2B2B31] bg-[#2B2B31] overflow-hidden grid grid-cols-2 sm:grid-cols-4 gap-px">
+        <div className="bg-[#18181B] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
+            SKOR BENAR
           </p>
-          <p className="font-mono text-2xl font-bold text-zinc-100 mt-1">
+          <p className="font-mono text-2xl font-bold text-[#ECE8E1] mt-1">
             {stats.correct}
-            <span className="text-sm font-normal text-zinc-500">
+            <span className="text-sm font-normal text-[#6C6C73]">
               {" "}
               / {stats.total}
             </span>
           </p>
         </div>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-4">
-          <p className="text-[11px] font-mono uppercase text-zinc-500">
-            Akurasi
+        <div className="bg-[#18181B] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
+            AKURASI
           </p>
-          <p className="font-mono text-2xl font-bold text-emerald-400 mt-1">
+          <p className="font-mono text-2xl font-bold text-[#F95700] mt-1">
             {accuracy}%
           </p>
         </div>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-4">
-          <p className="text-[11px] font-mono uppercase text-zinc-500 flex items-center gap-1.5">
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
-            <span>Streak</span>
+        <div className="bg-[#18181B] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73] flex items-center gap-1.5">
+            <Flame className="w-3.5 h-3.5 text-[#F95700]" />
+            <span>STREAK</span>
           </p>
-          <p className="font-mono text-2xl font-bold text-amber-400 mt-1">
+          <p className="font-mono text-2xl font-bold text-[#FCD34D] mt-1">
             {stats.streak}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-4 flex items-start justify-between gap-2">
+        <div className="bg-[#18181B] p-4 flex items-start justify-between gap-2">
           <div>
-            <p className="text-[11px] font-mono uppercase text-zinc-500 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-sky-400" />
-              <span>Best Streak</span>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73] flex items-center gap-1.5">
+              <Trophy className="w-3.5 h-3.5 text-[#D4D0C8]" />
+              <span>BEST STREAK</span>
             </p>
-            <p className="font-mono text-2xl font-bold text-sky-400 mt-1">
+            <p className="font-mono text-2xl font-bold text-[#ECE8E1] mt-1">
               {stats.bestStreak}
             </p>
           </div>
           <button
             onClick={handleResetStats}
-            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition cursor-pointer"
+            className="p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#6C6C73] hover:text-[#ECE8E1] hover:border-[#F95700] transition cursor-pointer"
             title="Reset statistik"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -177,24 +177,26 @@ export default function SubnettingDrill({ onNotify }) {
         </div>
       </section>
 
-      {/* 2. Control Panel (Topik, Kesulitan, Mode Jawab) */}
-      <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Brain className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Konfigurasi Latihan
+      {/* SECTION 02: DRILL CONFIG PANEL */}
+      <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#F95700] text-[#111113]">
+              01
+            </span>
+            <Brain className="w-3.5 h-3.5 text-[#8E8E96]" />
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+              KONFIGURASI LATIHAN
             </h2>
           </div>
 
-          {/* Toggle Mode Jawab */}
-          <div className="inline-flex p-0.5 rounded-lg bg-[#09090c] border border-white/[0.08]">
+          <div className="inline-flex p-0.5 rounded-sm bg-[#0B0B0D] border border-[#2B2B31]">
             <button
               onClick={() => setAnswerMode("choice")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xs font-mono text-[11px] font-semibold transition cursor-pointer ${
                 answerMode === "choice"
-                  ? "bg-zinc-100 text-zinc-950"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#ECE8E1] text-[#111113]"
+                  : "text-[#8E8E96] hover:text-[#ECE8E1]"
               }`}
             >
               <ListChecks className="w-3.5 h-3.5" />
@@ -202,10 +204,10 @@ export default function SubnettingDrill({ onNotify }) {
             </button>
             <button
               onClick={() => setAnswerMode("typing")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xs font-mono text-[11px] font-semibold transition cursor-pointer ${
                 answerMode === "typing"
-                  ? "bg-zinc-100 text-zinc-950"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#ECE8E1] text-[#111113]"
+                  : "text-[#8E8E96] hover:text-[#ECE8E1]"
               }`}
             >
               <Keyboard className="w-3.5 h-3.5" />
@@ -214,17 +216,16 @@ export default function SubnettingDrill({ onNotify }) {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
-          {/* Filter Topik */}
+        <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {TOPICS.map((t) => (
               <button
                 key={t.id}
                 onClick={() => handleTopicChange(t.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-sm font-mono text-xs border transition cursor-pointer ${
                   topic === t.id
-                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-                    : "bg-[#09090c] text-zinc-400 border-white/[0.07] hover:text-zinc-200"
+                    ? "bg-[#F95700] text-[#111113] border-[#F95700] font-bold"
+                    : "bg-[#111113] text-[#9B9BA3] border-[#2B2B31] hover:border-[#52525B] hover:text-[#ECE8E1]"
                 }`}
               >
                 {t.label}
@@ -232,16 +233,15 @@ export default function SubnettingDrill({ onNotify }) {
             ))}
           </div>
 
-          {/* Filter Tingkat Kesulitan */}
           <div className="flex flex-wrap gap-1.5">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d.id}
                 onClick={() => handleDifficultyChange(d.id)}
-                className={`px-2.5 py-1.5 rounded-lg font-mono text-[11px] border transition cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-sm font-mono text-[11px] border transition cursor-pointer ${
                   difficulty === d.id
-                    ? "bg-zinc-100 text-zinc-950 border-zinc-100 font-semibold"
-                    : "bg-[#09090c] text-zinc-400 border-white/[0.07] hover:text-zinc-200"
+                    ? "bg-[#ECE8E1] text-[#111113] border-[#ECE8E1] font-bold"
+                    : "bg-[#111113] text-[#8E8E96] border-[#2B2B31] hover:text-[#ECE8E1]"
                 }`}
               >
                 {d.label}
@@ -251,199 +251,203 @@ export default function SubnettingDrill({ onNotify }) {
         </div>
       </section>
 
-      {/* 3. Kartu Soal Utama */}
+      {/* SECTION 03: KARTU SOAL UTAMA */}
       <section
-        className={`rounded-2xl border p-5 sm:p-7 space-y-6 transition ${
+        className={`rounded-md border overflow-hidden transition ${
           status === "correct"
-            ? "bg-gradient-to-br from-zinc-900/90 via-zinc-900/60 to-emerald-950/30 border-emerald-500/40"
+            ? "bg-[#18181B] border-[#22C55E]"
             : status === "wrong"
-              ? "bg-gradient-to-br from-zinc-900/90 via-zinc-900/60 to-rose-950/30 border-rose-500/40"
-              : "bg-zinc-900/60 border-white/[0.08]"
+              ? "bg-[#18181B] border-[#DC2626]"
+              : "bg-[#18181B] border-[#2B2B31]"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#27272C] text-[#D4D0C8]">
+              02
+            </span>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
               {question.category}
             </span>
-            <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[#09090c] border border-white/[0.08] text-zinc-400">
+            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-sm bg-[#0B0B0D] border border-[#2B2B31] text-[#8E8E96]">
               {question.difficulty}
             </span>
           </div>
 
           <button
             onClick={() => loadNewQuestion()}
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#8E8E96] hover:text-[#ECE8E1] transition cursor-pointer"
           >
             <SkipForward className="w-3.5 h-3.5" />
-            <span>Ganti Soal</span>
+            <span>SKIP SOAL</span>
           </button>
         </div>
 
-        {/* Prompt & Target */}
-        <div className="space-y-3">
-          <p className="text-sm sm:text-base text-zinc-300">
-            {question.prompt}
-          </p>
-          <div className="rounded-xl bg-[#09090c] border border-white/[0.08] px-5 py-4 text-center sm:text-left">
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight break-all">
-              {question.target}
+        <div className="p-5 sm:p-6 space-y-6">
+          {/* Prompt & Recessed Target Display */}
+          <div className="space-y-3">
+            <p className="text-sm sm:text-base text-[#D4D0C8]">
+              {question.prompt}
             </p>
+            <div className="rounded-sm bg-[#0B0B0D] border border-[#2B2B31] px-5 py-4 text-center sm:text-left">
+              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#ECE8E1] tracking-tight break-all">
+                {question.target}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* Area Jawaban: Pilihan Ganda atau Ketik Manual */}
-        {useChoiceUI ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {question.options.map((opt, idx) => {
-              const letter = ["A", "B", "C", "D"][idx];
-              const isSelected = userInput === opt;
-              const isCorrectOption = opt === question.answer;
+          {/* Jawaban: Pilihan Ganda atau Ketik Manual */}
+          {useChoiceUI ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {question.options.map((opt, idx) => {
+                const letter = ["A", "B", "C", "D"][idx];
+                const isSelected = userInput === opt;
+                const isCorrectOption = opt === question.answer;
 
-              let btnStyle =
-                "bg-[#09090c] border-white/[0.09] text-zinc-200 hover:border-emerald-500/50 hover:bg-zinc-900";
+                let btnStyle =
+                  "bg-[#0B0B0D] border-[#2B2B31] text-[#ECE8E1] hover:border-[#F95700] hover:bg-[#141417]";
 
-              if (status !== "idle") {
-                if (isCorrectOption) {
-                  btnStyle =
-                    "bg-emerald-500/15 border-emerald-500/60 text-emerald-200";
-                } else if (isSelected && !isCorrectOption) {
-                  btnStyle = "bg-rose-500/15 border-rose-500/60 text-rose-200";
-                } else {
-                  btnStyle =
-                    "bg-[#09090c]/60 border-white/[0.05] text-zinc-500 opacity-60";
+                if (status !== "idle") {
+                  if (isCorrectOption) {
+                    btnStyle = "bg-[#13261A] border-[#22C55E] text-[#86EFAC]";
+                  } else if (isSelected && !isCorrectOption) {
+                    btnStyle = "bg-[#291314] border-[#DC2626] text-[#FCA5A5]";
+                  } else {
+                    btnStyle =
+                      "bg-[#0B0B0D]/60 border-[#232328] text-[#5C5C64] opacity-55";
+                  }
                 }
-              }
 
-              return (
+                return (
+                  <button
+                    key={opt}
+                    disabled={status !== "idle"}
+                    onClick={() => submitAnswer(opt)}
+                    className={`rounded-sm border px-4 py-3.5 text-left font-mono text-sm sm:text-base transition flex items-center gap-3 cursor-pointer disabled:cursor-default active:translate-y-px ${btnStyle}`}
+                  >
+                    <span className="w-6 h-6 rounded-xs bg-[#18181B] border border-[#2B2B31] text-xs font-bold flex items-center justify-center shrink-0">
+                      {letter}
+                    </span>
+                    <span className="break-all">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <form
+              onSubmit={handleFormSubmit}
+              className="flex flex-col sm:flex-row gap-3"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={userInput}
+                disabled={status !== "idle"}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder={question.placeholder || "Ketik jawaban kamu..."}
+                className="flex-1 bg-[#0B0B0D] border border-[#2B2B31] focus:border-[#F95700] rounded-sm px-4 py-3 font-mono text-base text-[#ECE8E1] placeholder:text-[#45454C] focus:outline-none disabled:opacity-70 transition"
+              />
+              {status === "idle" && (
                 <button
-                  key={opt}
-                  disabled={status !== "idle"}
-                  onClick={() => submitAnswer(opt)}
-                  className={`rounded-xl border px-4 py-3.5 text-left font-mono text-sm sm:text-base transition flex items-center gap-3 cursor-pointer disabled:cursor-default ${btnStyle}`}
+                  type="submit"
+                  className="px-6 py-3 rounded-sm bg-[#F95700] text-[#111113] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#FF6B1A] transition cursor-pointer shrink-0"
                 >
-                  <span className="w-6 h-6 rounded-md bg-white/[0.06] border border-white/[0.08] text-xs font-bold flex items-center justify-center shrink-0">
-                    {letter}
-                  </span>
-                  <span className="break-all">{opt}</span>
+                  PERIKSA JAWABAN
                 </button>
-              );
-            })}
-          </div>
-        ) : (
-          <form
-            onSubmit={handleFormSubmit}
-            className="flex flex-col sm:flex-row gap-3"
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              value={userInput}
-              disabled={status !== "idle"}
-              onChange={(e) => setUserInput(e.target.value)}
-              placeholder={question.placeholder || "Ketik jawaban kamu..."}
-              className="flex-1 bg-[#09090c] border border-white/[0.1] rounded-xl px-4 py-3.5 font-mono text-base text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/60 disabled:opacity-70"
-            />
-            {status === "idle" && (
-              <button
-                type="submit"
-                className="px-6 py-3.5 rounded-xl bg-zinc-100 text-zinc-950 font-semibold text-sm hover:bg-white transition cursor-pointer shrink-0"
-              >
-                Periksa Jawaban
-              </button>
-            )}
-          </form>
-        )}
-
-        {/* Feedback Hasil + Tombol Aksi */}
-        {status !== "idle" && (
-          <div className="pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              {status === "correct" ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-              ) : (
-                <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               )}
-              <div>
-                <p
-                  className={`text-sm font-semibold ${
-                    status === "correct" ? "text-emerald-300" : "text-rose-300"
-                  }`}
-                >
-                  {status === "correct"
-                    ? "Tepat sekali! Jawaban kamu benar."
-                    : "Belum tepat. Cek pembahasan di bawah."}
-                </p>
-                {status === "wrong" && (
-                  <p className="text-xs font-mono text-zinc-300 mt-1">
-                    Jawaban benar:{" "}
-                    <strong className="text-emerald-400">
-                      {question.answer}
-                    </strong>
-                  </p>
+            </form>
+          )}
+
+          {/* Feedback & Next */}
+          {status !== "idle" && (
+            <div className="pt-4 border-t border-[#242429] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                {status === "correct" ? (
+                  <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0 mt-0.5" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-[#EF4444] shrink-0 mt-0.5" />
                 )}
+                <div>
+                  <p
+                    className={`font-mono text-xs sm:text-sm font-bold uppercase ${
+                      status === "correct" ? "text-[#4ADE80]" : "text-[#FCA5A5]"
+                    }`}
+                  >
+                    {status === "correct"
+                      ? "PASS // JAWABAN KAMU TEPAT"
+                      : "FAIL // BELUM TEPAT, CEK PEMBAHASAN"}
+                  </p>
+                  {status === "wrong" && (
+                    <p className="text-xs font-mono text-[#D4D0C8] mt-1">
+                      JAWABAN BENAR:{" "}
+                      <strong className="text-[#F95700]">
+                        {question.answer}
+                      </strong>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowSteps((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm font-mono text-[11px] font-semibold uppercase bg-[#0B0B0D] border border-[#2B2B31] text-[#D4D0C8] hover:text-[#FCD34D] hover:border-[#6B4E16] transition cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-[#FCD34D]" />
+                  <span>
+                    {showSteps ? "TUTUP CARA HITUNG" : "LIHAT CARA HITUNG"}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => loadNewQuestion()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm font-mono text-[11px] font-bold uppercase bg-[#ECE8E1] text-[#111113] hover:bg-white transition cursor-pointer"
+                >
+                  <span>SOAL BERIKUTNYA</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
+          )}
 
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Hint sebelum menjawab */}
+          {status === "idle" && (
+            <div className="flex justify-end">
               <button
                 onClick={() => setShowSteps((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#09090c] border border-white/[0.1] text-zinc-300 hover:text-amber-300 hover:border-amber-500/40 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6C6C73] hover:text-[#FCD34D] transition cursor-pointer"
               >
-                <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                <Lightbulb className="w-3.5 h-3.5" />
                 <span>
-                  {showSteps ? "Sembunyikan Cara Hitung" : "Lihat Cara Hitung"}
+                  {showSteps ? "TUTUP BANTUAN" : "BUTUH BANTUAN CARA HITUNG?"}
                 </span>
               </button>
-
-              <button
-                onClick={() => loadNewQuestion()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-950 hover:bg-white transition cursor-pointer"
-              >
-                <span>Soal Berikutnya</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Tombol Intip Cara Hitung sebelum menjawab */}
-        {status === "idle" && (
-          <div className="flex justify-end">
-            <button
-              onClick={() => setShowSteps((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-amber-300 transition cursor-pointer"
-            >
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span>
-                {showSteps ? "Tutup Bantuan" : "Butuh bantuan cara hitung?"}
-              </span>
-            </button>
-          </div>
-        )}
-
-        {/* Panel Pembahasan Langkah demi Langkah */}
-        {showSteps && (
-          <div className="rounded-xl bg-[#09090c] border border-amber-500/25 p-4 sm:p-5 space-y-2.5">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span>Langkah Perhitungan</span>
-            </p>
-            <ol className="space-y-2 text-xs sm:text-sm font-mono text-zinc-300">
-              {question.steps.map((step, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2.5 leading-relaxed"
-                >
-                  <span className="w-5 h-5 rounded-full bg-zinc-900 border border-white/[0.08] text-[11px] text-zinc-400 flex items-center justify-center shrink-0 mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+          {/* Panel Pembahasan */}
+          {showSteps && (
+            <div className="rounded-sm bg-[#0B0B0D] border border-[#6B4E16] p-4 sm:p-5 space-y-2.5">
+              <p className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#FCD34D] flex items-center gap-1.5">
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>LANGKAH PERHITUNGAN</span>
+              </p>
+              <ol className="space-y-2 text-xs sm:text-sm font-mono text-[#D4D0C8]">
+                {question.steps.map((step, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 leading-relaxed"
+                  >
+                    <span className="w-5 h-5 rounded-xs bg-[#18181B] border border-[#2B2B31] text-[10px] font-bold text-[#F95700] flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

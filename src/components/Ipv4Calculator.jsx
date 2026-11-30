@@ -6,7 +6,7 @@ import {
   ArrowRight,
   Minus,
   Plus,
-  Layers,
+  Sliders,
   Binary,
   FileText,
   Crosshair,
@@ -31,27 +31,37 @@ function getInitialParams() {
   };
 }
 
-function OctetMatrix({ label, ipString, bits, cidr }) {
+function OctetMatrix({ code, label, ipString, bits, cidr }) {
   const octets =
     ipString && ipString !== "N/A" ? ipString.split(".") : ["0", "0", "0", "0"];
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-zinc-400">{label}</span>
-        <span className="text-xs font-mono text-zinc-500">{ipString}</span>
+      <div className="flex items-center justify-between font-mono text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-[#0B0B0D] border border-[#2B2B31] text-[#8E8E96]">
+            {code}
+          </span>
+          <span className="text-[#D4D0C8] font-medium uppercase tracking-wider text-[11px]">
+            {label}
+          </span>
+        </div>
+        <span className="text-[#8E8E96]">{ipString}</span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[0, 8, 16, 24].map((startIdx, octetIdx) => (
           <div
             key={octetIdx}
-            className="rounded-xl bg-[#0c0c0f] border border-white/[0.06] px-3 py-2.5 flex flex-col items-center justify-between gap-1.5"
+            className="rounded-sm bg-[#0B0B0D] border border-[#27272C] px-3 py-2.5 flex flex-col justify-between gap-2"
           >
-            <span className="text-[11px] font-mono text-zinc-500">
-              Octet {octetIdx + 1} ·{" "}
-              <strong className="text-zinc-200">{octets[octetIdx]}</strong>
-            </span>
-            <div className="font-mono text-xs sm:text-[13px] tracking-widest">
+            <div className="flex items-center justify-between font-mono text-[10px] text-[#6C6C73]">
+              <span>OCT-0{octetIdx + 1}</span>
+              <strong className="text-[#ECE8E1] text-xs">
+                {octets[octetIdx]}
+              </strong>
+            </div>
+            <div className="font-mono text-xs sm:text-[13px] tracking-[0.14em] text-center py-1 rounded-sm bg-[#141417] border border-[#222227]">
               {bits
                 .slice(startIdx, startIdx + 8)
                 .split("")
@@ -63,8 +73,8 @@ function OctetMatrix({ label, ipString, bits, cidr }) {
                       key={globalIdx}
                       className={
                         isNetworkBit
-                          ? "text-zinc-100 font-semibold"
-                          : "text-emerald-400 font-medium"
+                          ? "text-[#ECE8E1] font-semibold"
+                          : "text-[#F95700] font-bold"
                       }
                     >
                       {bit}
@@ -87,7 +97,6 @@ export default function Ipv4Calculator({ onNotify }) {
 
   const result = calculateIpv4Subnet(ip, cidr);
 
-  // Sinkronkan URL agar tombol Share Link langsung membawa IP & CIDR aktif
   useEffect(() => {
     if (!result) return;
     const params = new URLSearchParams(window.location.search);
@@ -100,7 +109,7 @@ export default function Ipv4Calculator({ onNotify }) {
   const handleCopy = (key, value, label) => {
     navigator.clipboard.writeText(String(value));
     setCopiedKey(key);
-    onNotify?.(label ? `Copied ${label}: ${value}` : "Copied to clipboard");
+    onNotify?.(label ? `COPIED ${label}: ${value}` : "COPIED TO CLIPBOARD");
     setTimeout(() => setCopiedKey(null), 1500);
   };
 
@@ -115,7 +124,7 @@ export default function Ipv4Calculator({ onNotify }) {
       `Wildcard    : ${result.wildcardMask}`,
       `Usable Hosts: ${result.usableHosts.toLocaleString()} / ${result.totalAddresses.toLocaleString()}`,
     ].join("\n");
-    handleCopy("summary", summary, "Subnet Summary");
+    handleCopy("summary", summary, "SUBNET SUMMARY");
   };
 
   const stepCidr = (delta) => {
@@ -124,7 +133,6 @@ export default function Ipv4Calculator({ onNotify }) {
 
   const networkPercent = (cidr / 32) * 100;
 
-  // Hitung posisi IP di dalam Visual IP Spectrum
   let ipPositionPercent = 50;
   let ipRoleLabel = "";
   let usableRatio = 100;
@@ -138,15 +146,15 @@ export default function Ipv4Calculator({ onNotify }) {
         : 50;
 
     if (result.cidr === 32) {
-      ipRoleLabel = "Host Route (/32)";
+      ipRoleLabel = "HOST ROUTE (/32)";
     } else if (result.cidr === 31) {
-      ipRoleLabel = offset === 0 ? "Peer 1 (RFC 3021)" : "Peer 2 (RFC 3021)";
+      ipRoleLabel = offset === 0 ? "PEER 01 (RFC 3021)" : "PEER 02 (RFC 3021)";
     } else if (offset === 0) {
-      ipRoleLabel = "Network ID";
+      ipRoleLabel = "NETWORK ID";
     } else if (offset === result.totalAddresses - 1) {
-      ipRoleLabel = "Broadcast Address";
+      ipRoleLabel = "BROADCAST ADDR";
     } else {
-      ipRoleLabel = `Usable Host #${offset.toLocaleString()}`;
+      ipRoleLabel = `USABLE HOST #${offset.toLocaleString()}`;
     }
 
     reservedCount = result.totalAddresses - result.usableHosts;
@@ -154,40 +162,42 @@ export default function Ipv4Calculator({ onNotify }) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* 1. Command Input Deck */}
-      <section className="rounded-2xl bg-zinc-900/60 border border-white/[0.08] p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              IPv4 Address & Prefix Control
+    <div className="space-y-5">
+      {/* SECTION 01: HARDWARE INPUT DECK */}
+      <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+        {/* Panel Top Strip */}
+        <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#F95700] text-[#111113]">
+              01
+            </span>
+            <Sliders className="w-3.5 h-3.5 text-[#8E8E96]" />
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+              INPUT DECK // IPv4 & PREFIX
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {result && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full bg-zinc-950 border border-white/[0.08]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span className={result.ipType.color}>
-                  {result.ipType.label}
-                </span>
+              <span className="inline-flex items-center gap-2 text-[11px] font-mono px-2.5 py-1 rounded-sm bg-[#0B0B0D] border border-[#2B2B31] text-[#D4D0C8]">
+                <span className="w-1.5 h-1.5 rounded-none bg-[#F95700]" />
+                <span>{result.ipType.label}</span>
               </span>
             )}
             {result && (
               <button
                 onClick={handleCopySummary}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-zinc-100 text-zinc-950 hover:bg-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-sm bg-[#ECE8E1] text-[#111113] hover:bg-white active:translate-y-px transition cursor-pointer"
               >
                 {copiedKey === "summary" ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Copied!</span>
+                    <Check className="w-3.5 h-3.5 text-[#F95700]" />
+                    <span>COPIED</span>
                   </>
                 ) : (
                   <>
                     <FileText className="w-3.5 h-3.5" />
-                    <span>Copy Summary</span>
+                    <span>COPY SPEC</span>
                   </>
                 )}
               </button>
@@ -195,277 +205,298 @@ export default function Ipv4Calculator({ onNotify }) {
           </div>
         </div>
 
-        {/* Main Input + Stepper */}
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
-          <div className="flex items-center bg-[#09090c] border border-white/[0.09] rounded-xl px-4 focus-within:border-emerald-500/60 focus-within:ring-2 focus-within:ring-emerald-500/15 transition">
-            <input
-              type="text"
-              value={ip}
-              onChange={(e) => setIp(e.target.value)}
-              placeholder="192.168.10.25"
-              className="w-full bg-transparent py-3.5 font-mono text-lg sm:text-xl font-medium text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-            />
-            <span className="font-mono text-xl text-zinc-600 select-none pl-2">
-              /{cidr}
-            </span>
+        <div className="p-4 sm:p-5 space-y-5">
+          {/* Recessed Display + Tactile Stepper */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
+            <div className="flex items-center bg-[#0B0B0D] border border-[#2B2B31] focus-within:border-[#F95700] rounded-sm px-4 transition">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#5C5C64] pr-3 border-r border-[#232328] select-none hidden sm:inline">
+                IPV4
+              </span>
+              <input
+                type="text"
+                value={ip}
+                onChange={(e) => setIp(e.target.value)}
+                placeholder="192.168.10.25"
+                className="w-full bg-transparent sm:pl-3.5 py-3.5 font-mono text-xl sm:text-2xl font-semibold text-[#ECE8E1] placeholder:text-[#45454C] focus:outline-none tracking-tight"
+              />
+              <span className="font-mono text-xl sm:text-2xl font-bold text-[#F95700] select-none pl-2">
+                /{cidr}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between md:justify-center gap-2 bg-[#0B0B0D] border border-[#2B2B31] rounded-sm px-2.5 py-2">
+              <button
+                onClick={() => stepCidr(-1)}
+                className="w-10 h-10 rounded-sm bg-[#1E1E22] hover:bg-[#2A2A30] border border-[#34343B] border-b-2 border-b-[#0A0A0C] text-[#ECE8E1] flex items-center justify-center active:translate-y-px transition cursor-pointer"
+                title="Kurangi Prefix (-1)"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <div className="text-center px-1">
+                <span className="block font-mono text-[9px] uppercase tracking-widest text-[#6C6C73]">
+                  CIDR
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  max="32"
+                  value={cidr}
+                  onChange={(e) =>
+                    setCidr(Math.min(32, Math.max(0, Number(e.target.value))))
+                  }
+                  className="w-12 bg-transparent font-mono text-lg font-bold text-center text-[#ECE8E1] focus:outline-none"
+                />
+              </div>
+              <button
+                onClick={() => stepCidr(1)}
+                className="w-10 h-10 rounded-sm bg-[#1E1E22] hover:bg-[#2A2A30] border border-[#34343B] border-b-2 border-b-[#0A0A0C] text-[#ECE8E1] flex items-center justify-center active:translate-y-px transition cursor-pointer"
+                title="Tambah Prefix (+1)"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between md:justify-center gap-2 bg-[#09090c] border border-white/[0.09] rounded-xl px-2.5 py-2">
-            <button
-              onClick={() => stepCidr(-1)}
-              className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/[0.06] transition cursor-pointer"
-              title="Kurangi Prefix"
-            >
-              <Minus className="w-4 h-4" />
-            </button>
+          {/* Fader Slider + Bit Allocation Meter */}
+          <div className="space-y-3">
             <input
-              type="number"
+              type="range"
               min="0"
               max="32"
               value={cidr}
-              onChange={(e) =>
-                setCidr(Math.min(32, Math.max(0, Number(e.target.value))))
-              }
-              className="w-12 bg-transparent font-mono text-lg font-semibold text-center text-zinc-100 focus:outline-none"
+              onChange={(e) => setCidr(Number(e.target.value))}
+              className="w-full hw-slider"
             />
-            <button
-              onClick={() => stepCidr(1)}
-              className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/[0.06] transition cursor-pointer"
-              title="Tambah Prefix"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
 
-        {/* Slider & Visual 32-bit Allocation Bar */}
-        <div className="space-y-3 pt-1">
-          <input
-            type="range"
-            min="0"
-            max="32"
-            value={cidr}
-            onChange={(e) => setCidr(Number(e.target.value))}
-            className="w-full custom-slider"
-          />
-
-          <div className="space-y-1.5">
-            <div className="h-2 w-full rounded-full overflow-hidden bg-zinc-950 border border-white/[0.06] flex">
-              <div
-                style={{ width: `${networkPercent}%` }}
-                className="bg-zinc-200 transition-all duration-200"
-              />
-              <div
-                style={{ width: `${100 - networkPercent}%` }}
-                className="bg-emerald-500 transition-all duration-200"
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-zinc-300">
-                Network Portion: {cidr} bits
-              </span>
-              <span className="text-emerald-400">
-                Host Portion: {32 - cidr} bits
-              </span>
+            <div className="space-y-1.5">
+              <div className="h-2.5 w-full rounded-xs overflow-hidden bg-[#0B0B0D] border border-[#2B2B31] flex">
+                <div
+                  style={{ width: `${networkPercent}%` }}
+                  className="bg-[#ECE8E1] transition-all duration-150"
+                />
+                <div
+                  style={{ width: `${100 - networkPercent}%` }}
+                  className="bg-[#F95700] transition-all duration-150"
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono text-[11px]">
+                <span className="text-[#D4D0C8]">
+                  NET_BITS: <strong>{cidr}</strong> / 32
+                </span>
+                <span className="text-[#F95700]">
+                  HOST_BITS: <strong>{32 - cidr}</strong> / 32
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Quick Prefix Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.06]">
-          <span className="text-[11px] text-zinc-500 mr-1 pt-2">Preset:</span>
-          <div className="flex flex-wrap gap-1.5 pt-2">
-            {QUICK_PREFIXES.map((p) => (
-              <button
-                key={p}
-                onClick={() => setCidr(p)}
-                className={`px-2.5 py-1 rounded-md font-mono text-xs transition cursor-pointer border ${
-                  cidr === p
-                    ? "bg-zinc-100 text-zinc-950 border-zinc-100 font-semibold"
-                    : "bg-zinc-950/80 text-zinc-400 border-white/[0.07] hover:border-zinc-500 hover:text-zinc-200"
-                }`}
-              >
-                /{p}
-              </button>
-            ))}
+          {/* Tactile Preset Switches */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#242429]">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[#6C6C73] mr-2">
+              PRESETS
+            </span>
+            {QUICK_PREFIXES.map((p) => {
+              const active = cidr === p;
+              return (
+                <button
+                  key={p}
+                  onClick={() => setCidr(p)}
+                  className={`px-2.5 py-1 rounded-sm font-mono text-xs transition cursor-pointer border active:translate-y-px ${
+                    active
+                      ? "bg-[#F95700] text-[#111113] border-[#F95700] font-bold"
+                      : "bg-[#111113] text-[#9B9BA3] border-[#2B2B31] hover:border-[#52525B] hover:text-[#ECE8E1]"
+                  }`}
+                >
+                  /{p}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Error State */}
       {!result ? (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 text-rose-300 p-4 text-sm font-mono">
-          Format IPv4 tidak valid. Masukkan 4 oktet bernilai 0–255 (contoh:
+        <div className="rounded-sm border border-[#DC2626] bg-[#291314] text-[#FCA5A5] p-4 text-xs sm:text-sm font-mono">
+          ERR // FORMAT IPV4 TIDAK VALID. MASUKKAN 4 OKTET 0–255 (CONTOH:
           10.10.10.1).
         </div>
       ) : (
         <>
           {result.note && (
-            <div className="flex items-center gap-2.5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-4 py-3 rounded-xl">
-              <Info className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2.5 text-xs font-mono text-[#FCD34D] bg-[#231D11] border border-[#6B4E16] px-4 py-3 rounded-sm">
+              <Info className="w-4 h-4 shrink-0 text-[#F59E0B]" />
               <span>{result.note}</span>
             </div>
           )}
 
-          {/* 2. Bento Result Grid */}
-          <section className="grid grid-cols-1 md:grid-cols-6 gap-4">
-            {/* Hero Card: Usable Host Range + Visual IP Spectrum (Span 4 cols) */}
-            <div className="md:col-span-4 rounded-2xl bg-gradient-to-br from-zinc-900/90 via-zinc-900/60 to-emerald-950/20 border border-white/[0.09] hover:border-emerald-500/30 p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition flex flex-col justify-between gap-5">
+          {/* SECTION 02: PRECISION 1PX HAIRLINE METRIC MATRIX */}
+          <section className="rounded-md border border-[#2B2B31] bg-[#2B2B31] overflow-hidden grid grid-cols-1 lg:grid-cols-6 gap-px">
+            {/* Hero Cell: Usable Host Range + Visual IP Spectrum */}
+            <div className="lg:col-span-4 bg-[#18181B] p-5 flex flex-col justify-between gap-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
-                  Usable Host Range
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#27272C] text-[#D4D0C8]">
+                    02
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8E96] font-semibold">
+                    USABLE HOST RANGE
+                  </span>
+                </div>
+
                 <button
                   onClick={() =>
                     handleCopy(
                       "range",
                       `${result.firstUsable} - ${result.lastUsable}`,
-                      "Host Range",
+                      "HOST RANGE",
                     )
                   }
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 hover:text-zinc-100 bg-zinc-950/80 border border-white/[0.08] px-2.5 py-1 rounded-md transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9B9BA3] hover:text-[#ECE8E1] bg-[#111113] border border-[#2B2B31] hover:border-[#F95700] px-2.5 py-1 rounded-sm transition cursor-pointer"
                 >
                   {copiedKey === "range" ? (
-                    <Check className="w-3 h-3 text-emerald-400" />
+                    <Check className="w-3 h-3 text-[#F95700]" />
                   ) : (
                     <Copy className="w-3 h-3" />
                   )}
-                  <span>Copy Range</span>
+                  <span>COPY RANGE</span>
                 </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 font-mono">
-                <div className="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-[#09090c] border border-white/[0.07]">
-                  <p className="text-[10px] text-zinc-500 uppercase">
-                    First Host
+                <div className="flex-1 min-w-[145px] px-3.5 py-3 rounded-sm bg-[#0B0B0D] border border-[#27272C]">
+                  <p className="text-[10px] tracking-widest text-[#6C6C73] uppercase">
+                    FIRST_HOST
                   </p>
-                  <p className="text-base sm:text-xl font-semibold text-zinc-100 mt-0.5">
+                  <p className="text-lg sm:text-xl font-bold text-[#ECE8E1] mt-1">
                     {result.firstUsable}
                   </p>
                 </div>
 
-                <ArrowRight className="w-4 h-4 text-emerald-400 shrink-0" />
+                <ArrowRight className="w-4 h-4 text-[#F95700] shrink-0" />
 
-                <div className="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-[#09090c] border border-white/[0.07]">
-                  <p className="text-[10px] text-zinc-500 uppercase">
-                    Last Host
+                <div className="flex-1 min-w-[145px] px-3.5 py-3 rounded-sm bg-[#0B0B0D] border border-[#27272C]">
+                  <p className="text-[10px] tracking-widest text-[#6C6C73] uppercase">
+                    LAST_HOST
                   </p>
-                  <p className="text-base sm:text-xl font-semibold text-zinc-100 mt-0.5">
+                  <p className="text-lg sm:text-xl font-bold text-[#ECE8E1] mt-1">
                     {result.lastUsable}
                   </p>
                 </div>
               </div>
 
-              {/* Visual IP Spectrum */}
-              <div className="pt-3 border-t border-white/[0.06] space-y-2">
+              {/* Hardware Spectrum Strip */}
+              <div className="pt-3 border-t border-[#242429] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                  <span className="inline-flex items-center gap-1.5 text-zinc-400">
-                    <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 text-[#8E8E96]">
+                    <Crosshair className="w-3.5 h-3.5 text-[#F95700]" />
                     <span>
-                      Posisi{" "}
-                      <strong className="text-zinc-100">{result.ip}</strong>:
+                      TARGET{" "}
+                      <strong className="text-[#ECE8E1]">{result.ip}</strong>
                     </span>
                   </span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-[#F95700] font-semibold">
                     {ipRoleLabel}
                   </span>
                 </div>
 
-                <div className="relative h-2.5 rounded-full bg-zinc-950 border border-white/[0.08] flex items-center">
-                  {/* Area Usable */}
+                <div className="relative h-3 rounded-xs bg-[#0B0B0D] border border-[#2B2B31] flex items-center">
                   <div
-                    className={`h-full rounded-full bg-gradient-to-r from-emerald-600/70 via-emerald-400/80 to-emerald-600/70 ${
-                      result.cidr >= 31 ? "w-full" : "mx-[3%] w-[94%]"
+                    className={`h-full bg-[#2E2E35] ${
+                      result.cidr >= 31 ? "w-full" : "mx-[2%] w-[96%]"
                     }`}
                   />
-                  {/* Pin Indikator IP yang diketik */}
+                  {/* Marker Pin */}
                   <div
                     style={{
                       left: `${Math.min(98, Math.max(2, ipPositionPercent))}%`,
                     }}
-                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#09090c] shadow-[0_0_12px_rgba(16,185,129,0.9)] transition-all duration-200"
+                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-4 rounded-xs bg-[#F95700] border border-[#ECE8E1] transition-all duration-150"
                     title={`${result.ip} (${ipRoleLabel})`}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500">
-                  <span>Net: {result.network}</span>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#6C6C73]">
+                  <span>NET: {result.network}</span>
                   <span>
-                    {result.cidr === 31 || result.cidr === 32
-                      ? `End: ${result.lastUsable}`
-                      : `Bcast: ${result.broadcast}`}
+                    {result.cidr >= 31
+                      ? `END: ${result.lastUsable}`
+                      : `BCAST: ${result.broadcast}`}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Capacity Highlight Card + Mini Ratio Bar (Span 2 cols) */}
-            <div className="md:col-span-2 rounded-2xl bg-zinc-900/60 border border-white/[0.08] hover:border-emerald-500/30 p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] transition flex flex-col justify-between gap-4">
+            {/* Capacity Readout Cell */}
+            <div className="lg:col-span-2 bg-[#141417] p-5 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
-                  Host Capacity
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8E96] font-semibold">
+                  HOST CAPACITY
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
                   {usableRatio.toFixed(1)}%
                 </span>
               </div>
 
               <div>
-                <p className="font-mono text-3xl sm:text-4xl font-bold text-emerald-400 tracking-tight">
+                <p className="font-mono text-3xl sm:text-4xl font-bold text-[#F95700] tracking-tight">
                   {result.usableHosts.toLocaleString()}
                 </p>
-                <p className="text-xs text-zinc-500 font-mono mt-1">
-                  usable of {result.totalAddresses.toLocaleString()} total IPs
+                <p className="text-xs font-mono text-[#8E8E96] mt-1">
+                  USABLE OF {result.totalAddresses.toLocaleString()} TOTAL IPS
                 </p>
               </div>
 
-              {/* Mini Usable vs Reserved Bar */}
-              <div className="space-y-2 pt-3 border-t border-white/[0.06]">
-                <div className="h-2 w-full rounded-full overflow-hidden bg-zinc-950 border border-white/[0.07] flex">
+              <div className="space-y-2 pt-3 border-t border-[#242429]">
+                <div className="h-2 w-full rounded-xs overflow-hidden bg-[#0B0B0D] border border-[#2B2B31] flex">
                   <div
                     style={{ width: `${usableRatio}%` }}
-                    className="bg-emerald-500 transition-all duration-200"
+                    className="bg-[#F95700] transition-all duration-150"
                   />
                   {reservedCount > 0 && (
                     <div
                       style={{ width: `${100 - usableRatio}%` }}
-                      className="bg-amber-400/80 transition-all duration-200"
+                      className="bg-[#52525B] transition-all duration-150"
                     />
                   )}
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500">
-                  <span className="text-emerald-400/90">Usable</span>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#6C6C73]">
+                  <span className="text-[#ECE8E1]">USABLE</span>
                   <span>
                     {reservedCount > 0
-                      ? `${reservedCount} Reserved (Net & Bcast)`
-                      : "0 Reserved"}
+                      ? `${reservedCount} RESERVED (NET/BC)`
+                      : "0 RESERVED"}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* 4 Technical Metric Cards */}
+            {/* 4 Technical Readout Cells */}
             {[
               {
                 key: "network",
+                code: "A1",
                 label: "Network ID",
                 sub: "Alamat blok subnet",
                 value: `${result.network}/${result.cidr}`,
               },
               {
                 key: "broadcast",
+                code: "A2",
                 label: "Broadcast Address",
                 sub: "Alamat akhir subnet",
                 value: result.broadcast,
               },
               {
                 key: "mask",
+                code: "B1",
                 label: "Subnet Mask",
                 sub: "Dotted-decimal mask",
                 value: result.subnetMask,
               },
               {
                 key: "wildcard",
+                code: "B2",
                 label: "Wildcard Mask",
                 sub: "Inverse mask (ACL / OSPF)",
                 value: result.wildcardMask,
@@ -473,68 +504,82 @@ export default function Ipv4Calculator({ onNotify }) {
             ].map((item) => (
               <div
                 key={item.key}
-                className="md:col-span-3 rounded-2xl bg-zinc-900/50 hover:bg-zinc-900/80 border border-white/[0.07] hover:border-emerald-500/30 p-4 sm:p-5 transition group flex items-start justify-between gap-3 relative overflow-hidden"
+                className="lg:col-span-3 bg-[#18181B] hover:bg-[#1D1D21] p-4 sm:p-5 transition group flex items-start justify-between gap-3"
               >
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent opacity-0 group-hover:opacity-100 transition" />
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">
-                    {item.label}
-                  </p>
-                  <p className="font-mono text-base sm:text-lg font-semibold text-zinc-100 mt-1 break-all">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] text-[#6C6C73]">
+                      {item.code}
+                    </span>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-[#8E8E96]">
+                      {item.label}
+                    </p>
+                  </div>
+                  <p className="font-mono text-base sm:text-lg font-bold text-[#ECE8E1] mt-1.5 break-all">
                     {item.value}
                   </p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">{item.sub}</p>
+                  <p className="text-[11px] text-[#6C6C73] mt-0.5">
+                    {item.sub}
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleCopy(item.key, item.value, item.label)}
-                  className="p-2 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800 border border-transparent hover:border-white/[0.08] transition shrink-0 cursor-pointer"
+                  onClick={() =>
+                    handleCopy(item.key, item.value, item.label.toUpperCase())
+                  }
+                  className="p-2 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] hover:border-[#F95700] transition shrink-0 cursor-pointer"
                   title="Copy"
                 >
                   {copiedKey === item.key ? (
-                    <Check className="w-4 h-4 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#F95700]" />
                   ) : (
-                    <Copy className="w-4 h-4" />
+                    <Copy className="w-3.5 h-3.5" />
                   )}
                 </button>
               </div>
             ))}
           </section>
 
-          {/* 3. Octet & 32-Bit Binary Matrix */}
-          <section className="rounded-2xl bg-zinc-900/50 border border-white/[0.08] p-5 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Binary className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  Octet & 32-Bit Binary Matrix
+          {/* SECTION 03: 32-BIT HARDWARE BINARY MATRIX */}
+          <section className="rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-[#27272C] bg-[#141417] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#27272C] text-[#D4D0C8]">
+                  03
+                </span>
+                <Binary className="w-3.5 h-3.5 text-[#F95700]" />
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4D0C8]">
+                  32-BIT OCTET BINARY MATRIX
                 </h3>
               </div>
+
               <div className="flex items-center gap-4 text-[11px] font-mono">
-                <span className="flex items-center gap-1.5 text-zinc-200">
-                  <span className="w-2 h-2 rounded-full bg-zinc-100" /> Network
-                  ({result.cidr}b)
+                <span className="flex items-center gap-1.5 text-[#ECE8E1]">
+                  <span className="w-2 h-2 bg-[#ECE8E1]" /> NET ({result.cidr}b)
                 </span>
-                <span className="flex items-center gap-1.5 text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> Host
-                  ({32 - result.cidr}b)
+                <span className="flex items-center gap-1.5 text-[#F95700]">
+                  <span className="w-2 h-2 bg-[#F95700]" /> HOST (
+                  {32 - result.cidr}b)
                 </span>
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="p-4 sm:p-5 space-y-5">
               <OctetMatrix
+                code="IP"
                 label="IP Address"
                 ipString={result.ip}
                 bits={result.binary.ip}
                 cidr={result.cidr}
               />
               <OctetMatrix
+                code="SM"
                 label="Subnet Mask"
                 ipString={result.subnetMask}
                 bits={result.binary.mask}
                 cidr={result.cidr}
               />
               <OctetMatrix
+                code="NW"
                 label="Network ID"
                 ipString={result.network}
                 bits={result.binary.network}

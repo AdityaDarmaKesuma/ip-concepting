@@ -1,5 +1,21 @@
-import { useState, useRef } from "react";
-import { Terminal, BookOpen, Check, Link2 } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import {
+  Terminal,
+  BookOpen,
+  Check,
+  Link2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Menu,
+  X,
+  Network,
+  Binary,
+  Table2,
+  GitMerge,
+  GitBranch,
+  Brain,
+  Globe,
+} from "lucide-react";
 import Ipv4Calculator from "./components/Ipv4Calculator";
 import BinaryLab from "./components/BinaryLab";
 import VlsmPlanner from "./components/VlsmPlanner";
@@ -9,21 +25,97 @@ import SubnetSplitter from "./components/SubnetSplitter";
 import CheatSheetDrawer from "./components/CheatSheetDrawer";
 import Footer from "./components/Footer";
 
-const TABS = [
-  { id: "ipv4", label: "IPv4 Subnetting", ready: true },
-  { id: "binary", label: "Binary Lab", ready: true },
-  { id: "vlsm", label: "VLSM Planner", ready: true },
-  { id: "supernet", label: "CIDR Summary", ready: true },
-  { id: "drill", label: "Subnetting Drill", ready: true },
-  { id: "splitter", label: "Subnet Splitter", ready: true },
-  { id: "ipv6", label: "IPv6 Toolkit", ready: false },
+const NAV_GROUPS = [
+  {
+    group: "CORE TOOLS",
+    items: [
+      {
+        id: "ipv4",
+        code: "01",
+        label: "IPv4 Subnetting",
+        desc: "Kalkulator CIDR, host range, dan 32-bit binary matrix",
+        icon: Network,
+        ready: true,
+      },
+      {
+        id: "binary",
+        code: "02",
+        label: "Binary Lab",
+        desc: "Mesin hitung konversi biner ↔ desimal & 4 oktet",
+        icon: Binary,
+        ready: true,
+      },
+    ],
+  },
+  {
+    group: "PLANNING",
+    items: [
+      {
+        id: "vlsm",
+        code: "03",
+        label: "VLSM Planner",
+        desc: "Alokasi subnet dinamis, CSV export & CLI config",
+        icon: Table2,
+        ready: true,
+      },
+      {
+        id: "supernet",
+        code: "04",
+        label: "CIDR Summary",
+        desc: "Route summarization & deteksi zero-leak",
+        icon: GitMerge,
+        ready: true,
+      },
+      {
+        id: "splitter",
+        code: "05",
+        label: "Subnet Splitter",
+        desc: "Pemecahan & penggabungan blok visual (Split & Join)",
+        icon: GitBranch,
+        ready: true,
+      },
+    ],
+  },
+  {
+    group: "PRACTICE",
+    items: [
+      {
+        id: "drill",
+        code: "06",
+        label: "Subnetting Drill",
+        desc: "Latihan soal acak dengan pembahasan langkah demi langkah",
+        icon: Brain,
+        ready: true,
+      },
+    ],
+  },
+  {
+    group: "ROADMAP",
+    items: [
+      {
+        id: "ipv6",
+        code: "07",
+        label: "IPv6 Toolkit",
+        desc: "Kompresi/ekspansi IPv6, subnet /64 & EUI-64",
+        icon: Globe,
+        ready: false,
+      },
+    ],
+  },
 ];
+
+const ALL_MODULES = NAV_GROUPS.flatMap((g) => g.items);
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("ipv4");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCheatSheetOpen, setIsCheatSheetOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const toastTimerRef = useRef(null);
+
+  const activeModule =
+    ALL_MODULES.find((m) => m.id === activeTab) || ALL_MODULES[0];
 
   const showToast = (message) => {
     setToastMessage(message);
@@ -33,135 +125,320 @@ export default function App() {
     }, 2200);
   };
 
-  const handleCopyShareLink = () => {
-    const shareUrl = window.location.href;
-    navigator.clipboard.writeText(shareUrl);
-    showToast("Link aplikasi berhasil disalin!");
+  // Keyboard shortcuts: 1-6 pindah modul, C toggle Cheat Sheet, Esc tutup drawer
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsCheatSheetOpen(false);
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      const tag = e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable)
+        return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        setIsCheatSheetOpen((prev) => !prev);
+        return;
+      }
+
+      const num = Number(e.key);
+      if (num >= 1 && num <= ALL_MODULES.length) {
+        setActiveTab(ALL_MODULES[num - 1].id);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleSelectModule = (id) => {
+    setActiveTab(id);
+    setMobileMenuOpen(false);
   };
 
-  return (
-    <div className="min-h-screen bg-[#070709] text-zinc-100 flex flex-col relative overflow-x-hidden">
-      {/* Subtle Ambient Light & Dot Grid */}
-      <div className="pointer-events-none fixed inset-0 bg-dot-grid opacity-80" />
-      <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[780px] h-[300px] bg-emerald-500/[0.06] blur-[120px] rounded-full" />
+  const handleCopyShareLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    showToast("LINK WORKSTATION BERHASIL DISALIN");
+  };
 
-      {/* Sticky Topbar */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#070709]/80 backdrop-blur-xl">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-zinc-100 to-zinc-300 text-zinc-950 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-              <Terminal className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold tracking-tight text-sm text-zinc-100">
-                  IP Concepting
+  const renderSidebarNav = (collapsed = false) => (
+    <div className="flex flex-col h-full">
+      {/* Brand Chassis Header */}
+      <div className="h-16 px-4 border-b border-[#27272C] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-sm bg-[#F95700] text-[#111113] flex items-center justify-center shrink-0">
+            <Terminal className="w-4 h-4 stroke-[2.5]" />
+          </div>
+          {!collapsed && (
+            <div className="min-w-0 leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-bold tracking-tight text-xs text-[#ECE8E1] uppercase truncate">
+                  IP-CONCEPTING
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  v1.5
+                <span className="font-mono text-[9px] font-bold px-1 py-0.5 rounded-xs bg-[#27272C] text-[#F95700]">
+                  2.0
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500 hidden sm:block">
-                Network Engineering & Addressing Toolkit
-              </p>
-            </div>
-          </div>
-
-          {/* Clickable Shareable Domain Pill */}
-          <button
-            onClick={handleCopyShareLink}
-            className="hidden md:inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-zinc-100 bg-zinc-900/70 hover:bg-zinc-900 border border-white/[0.07] hover:border-emerald-500/40 px-3 py-1.5 rounded-full transition cursor-pointer group"
-            title="Klik untuk menyalin tautan aktif"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>ip-concepting.adityadarma.site</span>
-            <Link2 className="w-3.5 h-3.5 text-zinc-500 group-hover:text-emerald-400 transition" />
-          </button>
-        </div>
-      </header>
-
-      {/* Main Workspace */}
-      <main className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-7 pb-10 flex-1 space-y-7">
-        {/* Bar Navigasi Tab + Tombol Cheat Sheet */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="inline-flex max-w-full overflow-x-auto p-1 rounded-xl bg-zinc-900/80 border border-white/[0.07] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
-                    isActive
-                      ? "bg-zinc-100 text-zinc-950 shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {!tab.ready && (
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                        isActive
-                          ? "bg-zinc-900/10 text-zinc-700"
-                          : "bg-zinc-800/80 text-zinc-500"
-                      }`}
-                    >
-                      soon
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <button
-            onClick={() => setIsCheatSheetOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium bg-zinc-900/80 hover:bg-zinc-900 text-zinc-300 hover:text-emerald-300 border border-white/[0.08] hover:border-emerald-500/40 transition cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-            <span>CIDR Cheat Sheet</span>
-          </button>
-        </div>
-
-        {/* Active Module dengan transisi halus */}
-        <div key={activeTab} className="animate-fade-in">
-          {activeTab === "ipv4" && <Ipv4Calculator onNotify={showToast} />}
-          {activeTab === "binary" && <BinaryLab />}
-          {activeTab === "vlsm" && <VlsmPlanner />}
-          {activeTab === "supernet" && <SupernetCalculator />}
-          {activeTab === "drill" && <SubnettingDrill onNotify={showToast} />}
-          {activeTab === "splitter" && <SubnetSplitter onNotify={showToast} />}
-          {activeTab === "ipv6" && (
-            <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-14 text-center">
-              <p className="text-sm font-medium text-zinc-200">
-                IPv6 Toolkit sedang disiapkan
-              </p>
-              <p className="text-xs text-zinc-500 mt-1.5 max-w-sm mx-auto">
-                Akan mencakup kompresi/ekspansi alamat IPv6, kalkulator subnet
-                /64, dan generator EUI-64.
+              <p className="font-mono text-[10px] text-[#6C6C73] truncate">
+                NET-WORKSTATION
               </p>
             </div>
           )}
         </div>
-      </main>
 
-      <div className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6">
-        <Footer />
+        {/* Collapse Button (Desktop) */}
+        <button
+          onClick={() => setSidebarCollapsed((prev) => !prev)}
+          className="hidden lg:flex p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] hover:border-[#F95700] transition cursor-pointer"
+          title={collapsed ? "Perluas Sidebar" : "Kecilkan Sidebar"}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="w-3.5 h-3.5" />
+          ) : (
+            <PanelLeftClose className="w-3.5 h-3.5" />
+          )}
+        </button>
+
+        {/* Close Button (Mobile) */}
+        <button
+          onClick={() => setMobileMenuOpen(false)}
+          className="lg:hidden p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Slide-over Cheat Sheet Drawer */}
+      {/* Navigation Groups */}
+      <div className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
+        {NAV_GROUPS.map((section) => (
+          <div key={section.group} className="space-y-1">
+            {!collapsed && (
+              <p className="px-2.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5C5C64]">
+                {section.group}
+              </p>
+            )}
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleSelectModule(item.id)}
+                  title={collapsed ? `${item.code} · ${item.label}` : undefined}
+                  className={`w-full flex items-center gap-2.5 rounded-sm border transition cursor-pointer ${
+                    collapsed ? "justify-center px-2 py-2.5" : "px-2.5 py-2"
+                  } ${
+                    isActive
+                      ? "bg-[#202025] border-[#F95700] text-[#ECE8E1]"
+                      : "bg-transparent border-transparent text-[#8E8E96] hover:bg-[#1C1C20] hover:text-[#ECE8E1]"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 shrink-0 ${
+                      collapsed ? "hidden" : "block"
+                    } ${isActive ? "bg-[#F95700]" : "bg-[#2E2E35]"}`}
+                  />
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? "text-[#F95700]" : "text-[#6C6C73]"
+                    }`}
+                  />
+                  {!collapsed && (
+                    <>
+                      <span className="text-xs font-medium truncate flex-1 text-left">
+                        {item.label}
+                      </span>
+                      {!item.ready ? (
+                        <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-xs bg-[#111113] border border-[#2B2B31] text-[#6C6C73]">
+                          WIP
+                        </span>
+                      ) : (
+                        <span
+                          className={`font-mono text-[10px] ${
+                            isActive
+                              ? "text-[#F95700] font-bold"
+                              : "text-[#52525A]"
+                          }`}
+                        >
+                          {item.code}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom Utility Dock */}
+      <div className="p-2.5 border-t border-[#27272C] bg-[#111113] space-y-2 shrink-0">
+        <button
+          onClick={() => {
+            setIsCheatSheetOpen(true);
+            setMobileMenuOpen(false);
+          }}
+          title="Buka CIDR Cheat Sheet (Tekan C)"
+          className={`w-full flex items-center rounded-sm bg-[#18181B] hover:bg-[#202025] border border-[#2B2B31] hover:border-[#F95700] text-[#D4D0C8] hover:text-[#ECE8E1] transition cursor-pointer ${
+            collapsed ? "justify-center p-2.5" : "justify-between px-3 py-2"
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            <BookOpen className="w-3.5 h-3.5 text-[#F95700]" />
+            {!collapsed && (
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                Cheat Sheet
+              </span>
+            )}
+          </span>
+          {!collapsed && (
+            <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded-xs bg-[#0B0B0D] border border-[#2B2B31] text-[#7A7A82]">
+              C
+            </kbd>
+          )}
+        </button>
+
+        {!collapsed && (
+          <div className="px-2 py-1 flex items-center justify-between font-mono text-[10px] text-[#5C5C64]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-[#22C55E]" />
+              <span>SYS READY</span>
+            </span>
+            <span>KEYS [1–6]</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#111113] text-[#ECE8E1] flex relative">
+      {/* Background Technical Grid */}
+      <div className="pointer-events-none fixed inset-0 bg-hw-grid opacity-90" />
+
+      {/* Desktop Left Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col sticky top-0 h-screen bg-[#141417] border-r border-[#27272C] z-30 shrink-0 transition-all duration-200 ${
+          sidebarCollapsed ? "w-16" : "w-64"
+        }`}
+      >
+        {renderSidebarNav(sidebarCollapsed)}
+      </aside>
+
+      {/* Mobile Slide-Over Sidebar */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/75"
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#141417] border-r border-[#2B2B31] h-full shadow-2xl">
+            {renderSidebarNav(false)}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Workstation Column */}
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Top Module Header Bar */}
+        <header className="sticky top-0 z-20 h-16 border-b border-[#27272C] bg-[#111113]/95 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile Menu Trigger */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 rounded-sm bg-[#18181B] border border-[#2B2B31] text-[#ECE8E1] hover:border-[#F95700] cursor-pointer"
+              aria-label="Buka menu navigasi"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#18181B] border border-[#2B2B31] text-[#F95700]">
+                  MOD-{activeModule.code}
+                </span>
+                <h1 className="font-semibold text-sm sm:text-base text-[#ECE8E1] truncate">
+                  {activeModule.label}
+                </h1>
+              </div>
+              <p className="text-[11px] text-[#7A7A82] truncate hidden sm:block">
+                {activeModule.desc}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={handleCopyShareLink}
+              className="hidden md:inline-flex items-center gap-2 font-mono text-[11px] text-[#9B9BA3] hover:text-[#ECE8E1] bg-[#18181B] border border-[#2B2B31] hover:border-[#F95700] px-3 py-1.5 rounded-sm transition cursor-pointer"
+              title="Salin tautan aktif"
+            >
+              <span className="w-1.5 h-1.5 bg-[#F95700]" />
+              <span>ip-concepting.adityadarma.site</span>
+              <Link2 className="w-3.5 h-3.5 text-[#6C6C73]" />
+            </button>
+
+            <button
+              onClick={() => setIsCheatSheetOpen(true)}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-sm bg-[#18181B] border border-[#2B2B31] hover:border-[#F95700] text-[#ECE8E1] transition cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#F95700]" />
+              <span className="hidden sm:inline">CIDR Ref</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Active Module Workspace */}
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div key={activeTab} className="animate-fade-in">
+            {activeTab === "ipv4" && <Ipv4Calculator onNotify={showToast} />}
+            {activeTab === "binary" && <BinaryLab onNotify={showToast} />}
+            {activeTab === "vlsm" && <VlsmPlanner onNotify={showToast} />}
+            {activeTab === "supernet" && (
+              <SupernetCalculator onNotify={showToast} />
+            )}
+            {activeTab === "splitter" && (
+              <SubnetSplitter onNotify={showToast} />
+            )}
+            {activeTab === "drill" && <SubnettingDrill onNotify={showToast} />}
+            {activeTab === "ipv6" && (
+              <div className="rounded-md border border-dashed border-[#34343B] bg-[#18181B] p-14 text-center space-y-2">
+                <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
+                  MOD-07 // IN DEVELOPMENT
+                </span>
+                <p className="text-sm font-semibold text-[#ECE8E1]">
+                  IPv6 Toolkit sedang disiapkan
+                </p>
+                <p className="text-xs text-[#8E8E96] max-w-sm mx-auto">
+                  Akan mencakup kompresi/ekspansi alamat IPv6, kalkulator subnet
+                  /64, dan generator EUI-64.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <Footer />
+        </main>
+      </div>
+
+      {/* Slide-Over CIDR Cheat Sheet */}
       <CheatSheetDrawer
         open={isCheatSheetOpen}
         onClose={() => setIsCheatSheetOpen(false)}
         onNotify={showToast}
       />
 
-      {/* Floating Toast Notification */}
+      {/* Hardware Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 animate-toast-in">
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-emerald-500/40 shadow-[0_12px_32px_rgba(0,0,0,0.6)] text-xs font-mono text-zinc-100 backdrop-blur-md">
-            <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3" />
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-sm bg-[#18181B] border border-[#F95700] shadow-[0_12px_28px_rgba(0,0,0,0.75)] text-xs font-mono text-[#ECE8E1]">
+            <span className="w-4 h-4 rounded-xs bg-[#F95700] text-[#111113] flex items-center justify-center shrink-0">
+              <Check className="w-3 h-3 stroke-[3]" />
             </span>
             <span>{toastMessage}</span>
           </div>
