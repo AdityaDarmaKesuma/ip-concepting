@@ -4,6 +4,8 @@ import Ipv4Calculator from "./components/Ipv4Calculator";
 import BinaryLab from "./components/BinaryLab";
 import VlsmPlanner from "./components/VlsmPlanner";
 import SupernetCalculator from "./components/SupernetCalculator";
+import SubnettingDrill from "./components/SubnettingDrill";
+import SubnetSplitter from "./components/SubnetSplitter";
 import CheatSheetDrawer from "./components/CheatSheetDrawer";
 import Footer from "./components/Footer";
 
@@ -12,6 +14,8 @@ const TABS = [
   { id: "binary", label: "Binary Lab", ready: true },
   { id: "vlsm", label: "VLSM Planner", ready: true },
   { id: "supernet", label: "CIDR Summary", ready: true },
+  { id: "drill", label: "Subnetting Drill", ready: true },
+  { id: "splitter", label: "Subnet Splitter", ready: true },
   { id: "ipv6", label: "IPv6 Toolkit", ready: false },
 ];
 
@@ -54,7 +58,7 @@ export default function App() {
                   IP Concepting
                 </span>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  v1.3
+                  v1.5
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 hidden sm:block">
@@ -125,6 +129,8 @@ export default function App() {
           {activeTab === "binary" && <BinaryLab />}
           {activeTab === "vlsm" && <VlsmPlanner />}
           {activeTab === "supernet" && <SupernetCalculator />}
+          {activeTab === "drill" && <SubnettingDrill onNotify={showToast} />}
+          {activeTab === "splitter" && <SubnetSplitter onNotify={showToast} />}
           {activeTab === "ipv6" && (
             <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-14 text-center">
               <p className="text-sm font-medium text-zinc-200">
