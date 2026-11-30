@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Terminal } from "lucide-react";
 import Ipv4Calculator from "./components/Ipv4Calculator";
 import BinaryLab from "./components/BinaryLab";
+import VlsmPlanner from "./components/VlsmPlanner";
 import Footer from "./components/Footer";
 
 const TABS = [
   { id: "ipv4", label: "IPv4 Subnetting", ready: true },
   { id: "binary", label: "Binary Lab", ready: true },
-  { id: "vlsm", label: "VLSM Planner", ready: false },
+  { id: "vlsm", label: "VLSM Planner", ready: true },
   { id: "supernet", label: "CIDR Summary", ready: false },
   { id: "ipv6", label: "IPv6 Toolkit", ready: false },
 ];
@@ -34,7 +35,7 @@ export default function App() {
                   IP Concepting
                 </span>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  v1.0
+                  v1.1
                 </span>
               </div>
               <p className="text-[11px] text-zinc-500 hidden sm:block">
@@ -86,17 +87,20 @@ export default function App() {
         {/* Active Module */}
         {activeTab === "ipv4" && <Ipv4Calculator />}
         {activeTab === "binary" && <BinaryLab />}
-        {activeTab !== "ipv4" && activeTab !== "binary" && (
-          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-14 text-center">
-            <p className="text-sm font-medium text-zinc-200">
-              Modul sedang disiapkan
-            </p>
-            <p className="text-xs text-zinc-500 mt-1.5 max-w-sm mx-auto">
-              Fitur ini akan segera ditambahkan sebagai bagian dari paket
-              lengkap IP Concepting.
-            </p>
-          </div>
-        )}
+        {activeTab === "vlsm" && <VlsmPlanner />}
+        {activeTab !== "ipv4" &&
+          activeTab !== "binary" &&
+          activeTab !== "vlsm" && (
+            <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-14 text-center">
+              <p className="text-sm font-medium text-zinc-200">
+                Modul sedang disiapkan
+              </p>
+              <p className="text-xs text-zinc-500 mt-1.5 max-w-sm mx-auto">
+                Fitur ini akan segera ditambahkan sebagai bagian dari paket
+                lengkap IP Concepting.
+              </p>
+            </div>
+          )}
       </main>
 
       <div className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6">
