@@ -14,6 +14,7 @@ import {
   GitMerge,
   GitBranch,
   Brain,
+  Gamepad2,
   Activity,
   Globe,
   Home,
@@ -25,6 +26,7 @@ import VlsmPlanner from "./components/VlsmPlanner";
 import SupernetCalculator from "./components/SupernetCalculator";
 import SubnettingDrill from "./components/SubnettingDrill";
 import SubnetSplitter from "./components/SubnetSplitter";
+import NetworkArcade from "./components/NetworkArcade";
 import PacketSimulator from "./components/PacketSimulator";
 import CheatSheetDrawer from "./components/CheatSheetDrawer";
 import Footer from "./components/Footer";
@@ -91,6 +93,14 @@ const NAV_GROUPS = [
         icon: Brain,
         ready: true,
       },
+      {
+        id: "arcade",
+        code: "07",
+        label: "Network Arcade",
+        desc: "Mini-game refleks routing Packet Gatekeeper & Switch Blitz",
+        icon: Gamepad2,
+        ready: true,
+      },
     ],
   },
   {
@@ -98,7 +108,7 @@ const NAV_GROUPS = [
     items: [
       {
         id: "simulator",
-        code: "07",
+        code: "08",
         label: "Packet Simulator",
         desc: "Animasi perjalanan paket L2/L3, ARP, MAC rewrite & misconfig lab",
         icon: Activity,
@@ -111,7 +121,7 @@ const NAV_GROUPS = [
     items: [
       {
         id: "ipv6",
-        code: "08",
+        code: "09",
         label: "IPv6 Toolkit",
         desc: "Kompresi/ekspansi IPv6, subnet /64 & EUI-64",
         icon: Globe,
@@ -158,7 +168,7 @@ export default function App() {
     }, 2200);
   };
 
-  // Keyboard shortcuts: 1-7 pindah modul (saat di workstation), C toggle Cheat Sheet, Esc tutup drawer
+  // Keyboard shortcuts: 1-8 pindah modul (saat di workstation), C toggle Cheat Sheet, Esc tutup drawer
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -246,7 +256,7 @@ export default function App() {
                   IP-CONCEPTING
                 </span>
                 <span className="font-mono text-[9px] font-bold px-1 py-0.5 rounded-xs bg-[#27272C] text-[#F95700]">
-                  2.1
+                  2.2
                 </span>
               </div>
               <p className="font-mono text-[10px] text-[#6C6C73] group-hover:text-[#9B9BA3] truncate transition">
@@ -256,7 +266,6 @@ export default function App() {
           )}
         </button>
 
-        {/* Collapse Button (Desktop) */}
         <button
           onClick={() => setSidebarCollapsed((prev) => !prev)}
           className="hidden lg:flex p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] hover:border-[#F95700] transition cursor-pointer"
@@ -269,7 +278,6 @@ export default function App() {
           )}
         </button>
 
-        {/* Close Button (Mobile) */}
         <button
           onClick={() => setMobileMenuOpen(false)}
           className="lg:hidden p-1.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#8E8E96] hover:text-[#ECE8E1] cursor-pointer"
@@ -375,7 +383,7 @@ export default function App() {
               <span className="w-1.5 h-1.5 bg-[#22C55E]" />
               <span>SYS READY</span>
             </span>
-            <span>KEYS [1–7]</span>
+            <span>KEYS [1–8]</span>
           </div>
         )}
       </div>
@@ -391,7 +399,6 @@ export default function App() {
         />
       ) : (
         <div className="min-h-screen bg-[#111113] text-[#ECE8E1] flex relative">
-          {/* Background Technical Grid */}
           <div className="pointer-events-none fixed inset-0 bg-hw-grid opacity-90" />
 
           {/* Desktop Left Sidebar */}
@@ -418,10 +425,8 @@ export default function App() {
 
           {/* Main Workstation Column */}
           <div className="relative z-10 flex-1 min-w-0 flex flex-col min-h-screen">
-            {/* Top Module Header Bar */}
             <header className="sticky top-0 z-20 h-16 border-b border-[#27272C] bg-[#111113]/95 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                {/* Mobile Menu Trigger */}
                 <button
                   onClick={() => setMobileMenuOpen(true)}
                   className="lg:hidden p-2 rounded-sm bg-[#18181B] border border-[#2B2B31] text-[#ECE8E1] hover:border-[#F95700] cursor-pointer"
@@ -475,7 +480,6 @@ export default function App() {
               </div>
             </header>
 
-            {/* Active Module Workspace */}
             <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
               <div key={activeTab} className="animate-fade-in">
                 {activeTab === "ipv4" && (
@@ -492,13 +496,16 @@ export default function App() {
                 {activeTab === "drill" && (
                   <SubnettingDrill onNotify={showToast} />
                 )}
+                {activeTab === "arcade" && (
+                  <NetworkArcade onNotify={showToast} />
+                )}
                 {activeTab === "simulator" && (
                   <PacketSimulator onNotify={showToast} />
                 )}
                 {activeTab === "ipv6" && (
                   <div className="rounded-md border border-dashed border-[#34343B] bg-[#18181B] p-14 text-center space-y-2">
                     <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
-                      MOD-08 // IN DEVELOPMENT
+                      MOD-09 // IN DEVELOPMENT
                     </span>
                     <p className="text-sm font-semibold text-[#ECE8E1]">
                       IPv6 Toolkit sedang disiapkan
@@ -517,14 +524,12 @@ export default function App() {
         </div>
       )}
 
-      {/* Slide-Over CIDR Cheat Sheet */}
       <CheatSheetDrawer
         open={isCheatSheetOpen}
         onClose={() => setIsCheatSheetOpen(false)}
         onNotify={showToast}
       />
 
-      {/* Hardware Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 animate-toast-in">
           <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-sm bg-[#18181B] border border-[#F95700] shadow-[0_12px_28px_rgba(0,0,0,0.75)] text-xs font-mono text-[#ECE8E1]">

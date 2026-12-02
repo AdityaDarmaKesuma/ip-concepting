@@ -8,6 +8,7 @@ import {
   GitMerge,
   GitBranch,
   Brain,
+  Gamepad2,
   Activity,
   Globe,
   BookOpen,
@@ -27,7 +28,6 @@ const MODULE_CARDS = [
     title: "IPv4 Subnetting",
     desc: "Kalkulator CIDR real-time, visual IP spectrum, host capacity meter, dan matriks biner 32-bit.",
     icon: Network,
-    ready: true,
   },
   {
     id: "binary",
@@ -36,7 +36,6 @@ const MODULE_CARDS = [
     title: "Binary Lab",
     desc: "Mesin hitung biner ↔ desimal dengan sakelar 8-bit interaktif, langkah pengurangan, dan konversi 4 oktet.",
     icon: Binary,
-    ready: true,
   },
   {
     id: "vlsm",
@@ -45,7 +44,6 @@ const MODULE_CARDS = [
     title: "VLSM Planner",
     desc: "Alokasi subnet dinamis bebas overlap, pemetaan sisa blok IP, export CSV, dan generator CLI MikroTik/Cisco.",
     icon: Table2,
-    ready: true,
   },
   {
     id: "supernet",
@@ -54,7 +52,6 @@ const MODULE_CARDS = [
     title: "CIDR Summary",
     desc: "Route summarization otomatis dengan deteksi route leak, alternatif zero-leak, dan visualizer common bits.",
     icon: GitMerge,
-    ready: true,
   },
   {
     id: "splitter",
@@ -63,7 +60,6 @@ const MODULE_CARDS = [
     title: "Subnet Splitter",
     desc: "Pecah dan gabungkan blok IP secara visual lewat Join Tree bertingkat, label VLAN, undo, dan auto-save.",
     icon: GitBranch,
-    ready: true,
   },
   {
     id: "drill",
@@ -72,17 +68,26 @@ const MODULE_CARDS = [
     title: "Subnetting Drill",
     desc: "Latihan soal acak IPv4, biner 8-bit, dan cek same-subnet lengkap dengan streak tracker dan cara hitung.",
     icon: Brain,
-    ready: true,
+  },
+  {
+    id: "arcade",
+    code: "MOD-07",
+    group: "ARCADE",
+    title: "Network Arcade",
+    desc: "Mini-game refleks routing Packet Gatekeeper (CIDR, NULL0 Drop & Longest Prefix Match) dengan combo dan high score.",
+    icon: Gamepad2,
+    featured: true,
+    badge: "NEW // MINI-GAME",
   },
   {
     id: "simulator",
-    code: "MOD-07",
+    code: "MOD-08",
     group: "SIMULATION",
     title: "Packet Simulator",
     desc: "Simulasi animasi paket L2/L3, Bitwise ANDing, MAC rewrite di Router, TTL, serta lab misconfig Gateway & Mask.",
     icon: Activity,
-    ready: true,
     featured: true,
+    badge: "ANIMATED LAB",
   },
 ];
 
@@ -109,10 +114,8 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
 
   return (
     <div className="min-h-screen bg-[#111113] text-[#ECE8E1] flex flex-col relative">
-      {/* Background Technical Grid */}
       <div className="pointer-events-none fixed inset-0 bg-hw-grid opacity-90" />
 
-      {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 h-16 border-b border-[#27272C] bg-[#111113]/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -125,7 +128,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                   IP-CONCEPTING
                 </span>
                 <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-xs bg-[#18181B] border border-[#2B2B31] text-[#F95700]">
-                  REV 2.1
+                  REV 2.2
                 </span>
               </div>
               <p className="font-mono text-[10px] text-[#6C6C73] hidden sm:block">
@@ -154,14 +157,13 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
         </div>
       </header>
 
-      {/* Main Datasheet Content */}
       <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
         {/* HERO SECTION */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-6 pt-1">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-sm bg-[#18181B] border border-[#2B2B31] text-[#D4D0C8]">
               <span className="w-2 h-2 bg-[#22C55E]" />
-              <span>SYS READY // 7 ACTIVE IPv4 MODULES + PACKET SIM</span>
+              <span>SYS READY // 8 MODULES · SIMULATOR + ARCADE</span>
             </div>
 
             <div className="space-y-4">
@@ -173,7 +175,8 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                 Satu ruang kerja jaringan di browser untuk menghitung subnet
                 CIDR, merancang VLSM bebas <em>overlap</em>, merangkum{" "}
                 <em>supernet route</em>, mensimulasikan perjalanan paket L2/L3,
-                hingga melatih kecepatan hitung manual—lengkap dengan skrip CLI{" "}
+                hingga melatih refleks routing di mini-game arcade—lengkap
+                dengan CLI{" "}
                 <strong className="text-[#ECE8E1] font-medium">
                   MikroTik RouterOS
                 </strong>{" "}
@@ -195,19 +198,18 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
               </button>
 
               <button
-                onClick={() => onLaunchModule("simulator")}
+                onClick={() => onLaunchModule("arcade")}
                 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider px-5 py-3.5 rounded-sm bg-[#18181B] hover:bg-[#202025] text-[#ECE8E1] border border-[#2B2B31] hover:border-[#F95700] transition cursor-pointer"
               >
-                <Activity className="w-4 h-4 text-[#F95700]" />
-                <span>Coba Packet Simulator</span>
+                <Gamepad2 className="w-4 h-4 text-[#F95700]" />
+                <span>Main Packet Gatekeeper</span>
               </button>
             </div>
 
-            {/* Telemetry Spec Strip */}
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#2B2B31] border border-[#2B2B31] rounded-sm overflow-hidden">
               {[
-                { label: "MODUL AKTIF", value: "07 TOOLS" },
-                { label: "SIMULASI", value: "L2 / L3 ANIM" },
+                { label: "MODUL AKTIF", value: "08 TOOLS" },
+                { label: "ARCADE + SIM", value: "INTERACTIVE" },
                 { label: "CLI EXPORT", value: "ROS / IOS" },
                 { label: "RUNTIME", value: "100% LOCAL" },
               ].map((stat) => (
@@ -371,7 +373,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
             </span>
           </div>
 
-          <div className="rounded-md border border-[#2B2B31] bg-[#2B2B31] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden">
+          <div className="rounded-md border border-[#2B2B31] bg-[#2B2B31] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden">
             {MODULE_CARDS.map((mod) => {
               const Icon = mod.icon;
               return (
@@ -380,13 +382,13 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                   onClick={() => onLaunchModule(mod.id)}
                   className={`p-5 text-left flex flex-col justify-between gap-5 transition group cursor-pointer ${
                     mod.featured
-                      ? "md:col-span-2 lg:col-span-3 bg-[#1A1614] hover:bg-[#211A16]"
+                      ? "bg-[#1A1614] hover:bg-[#211A16]"
                       : "bg-[#18181B] hover:bg-[#1E1E22]"
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span
                           className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${
                             mod.featured
@@ -399,27 +401,22 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                         <span className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
                           {mod.group}
                         </span>
-                        {mod.featured && (
-                          <span className="font-mono text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-xs bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
-                            NEW // ANIMATED LAB
-                          </span>
-                        )}
                       </div>
-                      <Icon className="w-4 h-4 text-[#6C6C73] group-hover:text-[#F95700] transition" />
+                      <Icon className="w-4 h-4 text-[#6C6C73] group-hover:text-[#F95700] transition shrink-0" />
                     </div>
 
                     <div>
                       <h3 className="text-base font-semibold text-[#ECE8E1] group-hover:text-white">
                         {mod.title}
                       </h3>
-                      <p className="text-xs text-[#8E8E96] mt-1.5 leading-relaxed max-w-3xl">
+                      <p className="text-xs text-[#8E8E96] mt-1.5 leading-relaxed">
                         {mod.desc}
                       </p>
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-[#242429] flex items-center justify-between font-mono text-[11px] text-[#8E8E96] group-hover:text-[#F95700] transition">
-                    <span>OPEN MODULE</span>
+                    <span>{mod.badge || "OPEN MODULE"}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </button>
@@ -427,12 +424,11 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
             })}
           </div>
 
-          {/* Roadmap Banner MOD-08 */}
           <div className="rounded-sm bg-[#141417] border border-dashed border-[#2F2F37] px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
             <div className="flex items-center gap-2.5 text-[#8E8E96]">
               <Globe className="w-4 h-4 text-[#6C6C73]" />
               <span className="px-1.5 py-0.5 rounded-xs bg-[#18181B] border border-[#2B2B31] text-[10px] text-[#F95700]">
-                MOD-08 // ROADMAP
+                MOD-09 // ROADMAP
               </span>
               <span className="text-[#D4D0C8]">IPv6 Toolkit</span>
               <span className="hidden sm:inline text-[#6C6C73]">
@@ -461,12 +457,12 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
               {
                 icon: Keyboard,
                 title: "Navigasi Cepat Keyboard",
-                desc: "Tekan tombol 1–7 untuk lompat antar modul seketika dan tombol C untuk membuka CIDR Cheat Sheet tanpa sentuh mouse.",
+                desc: "Tekan tombol 1–8 untuk lompat antar modul, A/S/D/F di Packet Gatekeeper, dan tombol C untuk CIDR Cheat Sheet.",
               },
               {
                 icon: ShieldCheck,
                 title: "100% Client-Side & Auto-Save",
-                desc: "Semua perhitungan dan simulasi paket berjalan instan di browser tanpa server eksternal. Rancangan Subnet Splitter & skor Drill tersimpan otomatis.",
+                desc: "Semua perhitungan, simulasi paket, dan mini-game berjalan instan di browser. High score, Splitter & Drill tersimpan otomatis.",
               },
             ].map((feat) => {
               const Icon = feat.icon;
