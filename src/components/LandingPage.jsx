@@ -8,6 +8,7 @@ import {
   GitMerge,
   GitBranch,
   Brain,
+  Activity,
   Globe,
   BookOpen,
   FileCode2,
@@ -73,6 +74,16 @@ const MODULE_CARDS = [
     icon: Brain,
     ready: true,
   },
+  {
+    id: "simulator",
+    code: "MOD-07",
+    group: "SIMULATION",
+    title: "Packet Simulator",
+    desc: "Simulasi animasi paket L2/L3, Bitwise ANDing, MAC rewrite di Router, TTL, serta lab misconfig Gateway & Mask.",
+    icon: Activity,
+    ready: true,
+    featured: true,
+  },
 ];
 
 const PROBE_PRESETS = [
@@ -101,7 +112,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
       {/* Background Technical Grid */}
       <div className="pointer-events-none fixed inset-0 bg-hw-grid opacity-90" />
 
-      {/* Top Hardware Navigation Bar */}
+      {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 h-16 border-b border-[#27272C] bg-[#111113]/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -114,7 +125,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                   IP-CONCEPTING
                 </span>
                 <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-xs bg-[#18181B] border border-[#2B2B31] text-[#F95700]">
-                  REV 2.0
+                  REV 2.1
                 </span>
               </div>
               <p className="font-mono text-[10px] text-[#6C6C73] hidden sm:block">
@@ -145,13 +156,12 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
 
       {/* Main Datasheet Content */}
       <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
-        {/* HERO SECTION: 2-Column Hardware Datasheet */}
+        {/* HERO SECTION */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Identity & Primary CTAs */}
           <div className="lg:col-span-7 space-y-6 pt-1">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-sm bg-[#18181B] border border-[#2B2B31] text-[#D4D0C8]">
               <span className="w-2 h-2 bg-[#22C55E]" />
-              <span>SYS READY // 6 ACTIVE IPv4 MODULES</span>
+              <span>SYS READY // 7 ACTIVE IPv4 MODULES + PACKET SIM</span>
             </div>
 
             <div className="space-y-4">
@@ -162,8 +172,8 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
               <p className="text-sm sm:text-base text-[#9B9BA3] leading-relaxed max-w-xl">
                 Satu ruang kerja jaringan di browser untuk menghitung subnet
                 CIDR, merancang VLSM bebas <em>overlap</em>, merangkum{" "}
-                <em>supernet route</em>, memecah blok IP secara visual, hingga
-                melatih kecepatan hitung manual—lengkap dengan skrip CLI{" "}
+                <em>supernet route</em>, mensimulasikan perjalanan paket L2/L3,
+                hingga melatih kecepatan hitung manual—lengkap dengan skrip CLI{" "}
                 <strong className="text-[#ECE8E1] font-medium">
                   MikroTik RouterOS
                 </strong>{" "}
@@ -185,21 +195,21 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
               </button>
 
               <button
-                onClick={() => onLaunchModule("drill")}
+                onClick={() => onLaunchModule("simulator")}
                 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider px-5 py-3.5 rounded-sm bg-[#18181B] hover:bg-[#202025] text-[#ECE8E1] border border-[#2B2B31] hover:border-[#F95700] transition cursor-pointer"
               >
-                <Brain className="w-4 h-4 text-[#F95700]" />
-                <span>Coba Subnetting Drill</span>
+                <Activity className="w-4 h-4 text-[#F95700]" />
+                <span>Coba Packet Simulator</span>
               </button>
             </div>
 
-            {/* Hardware Telemetry Spec Strip */}
+            {/* Telemetry Spec Strip */}
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#2B2B31] border border-[#2B2B31] rounded-sm overflow-hidden">
               {[
-                { label: "MODUL AKTIF", value: "06 TOOLS" },
-                { label: "RUNTIME", value: "100% LOCAL" },
+                { label: "MODUL AKTIF", value: "07 TOOLS" },
+                { label: "SIMULASI", value: "L2 / L3 ANIM" },
                 { label: "CLI EXPORT", value: "ROS / IOS" },
-                { label: "AKSES", value: "NO LOGIN" },
+                { label: "RUNTIME", value: "100% LOCAL" },
               ].map((stat) => (
                 <div key={stat.label} className="bg-[#141417] px-3.5 py-3">
                   <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#6C6C73]">
@@ -213,7 +223,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
             </div>
           </div>
 
-          {/* Right: Interactive Hardware Quick Probe */}
+          {/* Right: Interactive Quick Probe */}
           <div className="lg:col-span-5 rounded-md bg-[#18181B] border border-[#2B2B31] overflow-hidden">
             <div className="px-4 py-3 border-b border-[#27272C] bg-[#141417] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -230,7 +240,6 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
             </div>
 
             <div className="p-4 sm:p-5 space-y-4">
-              {/* Mini Input */}
               <div className="grid grid-cols-[1fr_84px] gap-2">
                 <div className="bg-[#0B0B0D] border border-[#2B2B31] focus-within:border-[#F95700] rounded-sm px-3 py-2 transition">
                   <label className="block font-mono text-[9px] uppercase tracking-widest text-[#6C6C73]">
@@ -267,7 +276,6 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                 </div>
               </div>
 
-              {/* Quick Presets */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-mono text-[10px] text-[#6C6C73] mr-1">
                   PRESET:
@@ -290,7 +298,6 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                 ))}
               </div>
 
-              {/* Live Readout */}
               {!probeResult ? (
                 <div className="rounded-sm bg-[#291314] border border-[#DC2626] p-3 font-mono text-xs text-[#FCA5A5]">
                   Format IPv4 tidak valid.
@@ -348,7 +355,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
           </div>
         </section>
 
-        {/* SECTION: MODULE DIRECTORY (1px Hairline Grid) */}
+        {/* SECTION: MODULE DIRECTORY */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
@@ -371,17 +378,32 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                 <button
                   key={mod.id}
                   onClick={() => onLaunchModule(mod.id)}
-                  className="bg-[#18181B] hover:bg-[#1E1E22] p-5 text-left flex flex-col justify-between gap-5 transition group cursor-pointer"
+                  className={`p-5 text-left flex flex-col justify-between gap-5 transition group cursor-pointer ${
+                    mod.featured
+                      ? "md:col-span-2 lg:col-span-3 bg-[#1A1614] hover:bg-[#211A16]"
+                      : "bg-[#18181B] hover:bg-[#1E1E22]"
+                  }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-[#111113] border border-[#2B2B31] text-[#F95700]">
+                        <span
+                          className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${
+                            mod.featured
+                              ? "bg-[#F95700] text-[#111113]"
+                              : "bg-[#111113] border border-[#2B2B31] text-[#F95700]"
+                          }`}
+                        >
                           {mod.code}
                         </span>
                         <span className="font-mono text-[10px] uppercase tracking-wider text-[#6C6C73]">
                           {mod.group}
                         </span>
+                        {mod.featured && (
+                          <span className="font-mono text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-xs bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
+                            NEW // ANIMATED LAB
+                          </span>
+                        )}
                       </div>
                       <Icon className="w-4 h-4 text-[#6C6C73] group-hover:text-[#F95700] transition" />
                     </div>
@@ -390,7 +412,7 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
                       <h3 className="text-base font-semibold text-[#ECE8E1] group-hover:text-white">
                         {mod.title}
                       </h3>
-                      <p className="text-xs text-[#8E8E96] mt-1.5 leading-relaxed">
+                      <p className="text-xs text-[#8E8E96] mt-1.5 leading-relaxed max-w-3xl">
                         {mod.desc}
                       </p>
                     </div>
@@ -405,12 +427,12 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
             })}
           </div>
 
-          {/* Roadmap Banner MOD-07 */}
+          {/* Roadmap Banner MOD-08 */}
           <div className="rounded-sm bg-[#141417] border border-dashed border-[#2F2F37] px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
             <div className="flex items-center gap-2.5 text-[#8E8E96]">
               <Globe className="w-4 h-4 text-[#6C6C73]" />
               <span className="px-1.5 py-0.5 rounded-xs bg-[#18181B] border border-[#2B2B31] text-[10px] text-[#F95700]">
-                MOD-07 // ROADMAP
+                MOD-08 // ROADMAP
               </span>
               <span className="text-[#D4D0C8]">IPv6 Toolkit</span>
               <span className="hidden sm:inline text-[#6C6C73]">
@@ -439,12 +461,12 @@ export default function LandingPage({ onLaunchModule, onOpenCheatSheet }) {
               {
                 icon: Keyboard,
                 title: "Navigasi Cepat Keyboard",
-                desc: "Tekan tombol 1–6 untuk lompat antar modul seketika dan tombol C untuk membuka CIDR Cheat Sheet tanpa sentuh mouse.",
+                desc: "Tekan tombol 1–7 untuk lompat antar modul seketika dan tombol C untuk membuka CIDR Cheat Sheet tanpa sentuh mouse.",
               },
               {
                 icon: ShieldCheck,
                 title: "100% Client-Side & Auto-Save",
-                desc: "Semua perhitungan berjalan instan di browser tanpa server eksternal. Rancangan Subnet Splitter & skor Drill tersimpan otomatis.",
+                desc: "Semua perhitungan dan simulasi paket berjalan instan di browser tanpa server eksternal. Rancangan Subnet Splitter & skor Drill tersimpan otomatis.",
               },
             ].map((feat) => {
               const Icon = feat.icon;

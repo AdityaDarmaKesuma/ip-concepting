@@ -14,6 +14,7 @@ import {
   GitMerge,
   GitBranch,
   Brain,
+  Activity,
   Globe,
   Home,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import VlsmPlanner from "./components/VlsmPlanner";
 import SupernetCalculator from "./components/SupernetCalculator";
 import SubnettingDrill from "./components/SubnettingDrill";
 import SubnetSplitter from "./components/SubnetSplitter";
+import PacketSimulator from "./components/PacketSimulator";
 import CheatSheetDrawer from "./components/CheatSheetDrawer";
 import Footer from "./components/Footer";
 
@@ -92,11 +94,24 @@ const NAV_GROUPS = [
     ],
   },
   {
+    group: "SIMULATION",
+    items: [
+      {
+        id: "simulator",
+        code: "07",
+        label: "Packet Simulator",
+        desc: "Animasi perjalanan paket L2/L3, ARP, MAC rewrite & misconfig lab",
+        icon: Activity,
+        ready: true,
+      },
+    ],
+  },
+  {
     group: "ROADMAP",
     items: [
       {
         id: "ipv6",
-        code: "07",
+        code: "08",
         label: "IPv6 Toolkit",
         desc: "Kompresi/ekspansi IPv6, subnet /64 & EUI-64",
         icon: Globe,
@@ -143,7 +158,7 @@ export default function App() {
     }, 2200);
   };
 
-  // Keyboard shortcuts: 1-6 pindah modul (saat di workstation), C toggle Cheat Sheet, Esc tutup drawer
+  // Keyboard shortcuts: 1-7 pindah modul (saat di workstation), C toggle Cheat Sheet, Esc tutup drawer
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -214,7 +229,7 @@ export default function App() {
 
   const renderSidebarNav = (collapsed = false) => (
     <div className="flex flex-col h-full">
-      {/* Brand Chassis Header (Klik untuk kembali ke Landing Page) */}
+      {/* Brand Chassis Header */}
       <div className="h-16 px-4 border-b border-[#27272C] flex items-center justify-between gap-2 shrink-0">
         <button
           onClick={handleGoHome}
@@ -231,7 +246,7 @@ export default function App() {
                   IP-CONCEPTING
                 </span>
                 <span className="font-mono text-[9px] font-bold px-1 py-0.5 rounded-xs bg-[#27272C] text-[#F95700]">
-                  2.0
+                  2.1
                 </span>
               </div>
               <p className="font-mono text-[10px] text-[#6C6C73] group-hover:text-[#9B9BA3] truncate transition">
@@ -360,7 +375,7 @@ export default function App() {
               <span className="w-1.5 h-1.5 bg-[#22C55E]" />
               <span>SYS READY</span>
             </span>
-            <span>KEYS [1–6]</span>
+            <span>KEYS [1–7]</span>
           </div>
         )}
       </div>
@@ -477,10 +492,13 @@ export default function App() {
                 {activeTab === "drill" && (
                   <SubnettingDrill onNotify={showToast} />
                 )}
+                {activeTab === "simulator" && (
+                  <PacketSimulator onNotify={showToast} />
+                )}
                 {activeTab === "ipv6" && (
                   <div className="rounded-md border border-dashed border-[#34343B] bg-[#18181B] p-14 text-center space-y-2">
                     <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[#F95700]/15 border border-[#F95700]/40 text-[#F95700]">
-                      MOD-07 // IN DEVELOPMENT
+                      MOD-08 // IN DEVELOPMENT
                     </span>
                     <p className="text-sm font-semibold text-[#ECE8E1]">
                       IPv6 Toolkit sedang disiapkan
@@ -499,7 +517,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Slide-Over CIDR Cheat Sheet (Aktif di Landing Page & Workstation) */}
+      {/* Slide-Over CIDR Cheat Sheet */}
       <CheatSheetDrawer
         open={isCheatSheetOpen}
         onClose={() => setIsCheatSheetOpen(false)}
